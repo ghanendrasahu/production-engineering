@@ -100,8 +100,6 @@ def test_all_workflows_declare_permissions():
 
 
 def test_actions_are_pinned_to_full_shas():
-    import re
-
     uses = re.compile(r"uses:\s*([^\s#]+)")
     for path in sorted((REPO / ".github" / "workflows").glob("*.yml")):
         for target in uses.findall(path.read_text(encoding="utf-8")):
