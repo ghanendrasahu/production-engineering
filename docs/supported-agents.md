@@ -1,21 +1,53 @@
 # Supported Agents
 
-The core knowledge in this library is agent-agnostic Markdown — usable by **no agent at all**. Agent integrations are **optional** conveniences. Here is exactly how each one has been verified, so you can judge confidence yourself.
+The core knowledge is agent-agnostic Markdown — usable by **no agent at all**.
+Agent integrations are **optional** conveniences. This page states exactly what
+has been verified, so you can judge confidence yourself.
 
-## Requirements & Compatibility
+## Verification Levels
 
-| Agent | Version requirement | Install | Verification level | Notes |
-|---|---|---|---|---|
-| **OpenCode** | V2 (any current) | `.agents/skills/` (project) or `~/.config/opencode/skills` (user) | **Structure + manifest tests pass in CI** | Skill in this repo auto-activates from description; invoke with `@production-engineering` |
-| **Claude Code** | Any current | copy skill dir to `~/.claude/skills/production-engineering/` | **Layout conformance** (SKILL.md + frontmatter + structure) | Not runtime-tested here; report issues |
-| **Codex CLI / generic `.agents/skills` readers** | Agents honoring the convention | clone anywhere; agent finds the skill from cwd upward | **Layout conformance** | |
-| **Cursor / Windsurf / Cline** | Any | paste topic docs into project rules/context | **Manual context only** — no native discovery | Use `docs/sites/`-style context injection |
-| **ChatGPT / Claude web / custom GPTs** | Any | upload topic docs to project knowledge | **Manual** | Works; no auto-retrieval |
-| **GitHub Copilot Chat** | Any | reference docs in issue/PR context | **Manual, best effort** | |
+| Level | Meaning |
+|---|---|
+| **pass** | The applicable offline contract passed and, for the generic Markdown baseline, no runtime integration is required. |
+| **partial** | Offline structural + behavioral checks passed, but a live agent session was **not** recorded in the current report. |
+| **manual** | No native discovery; the agent works by pasting Markdown into context. Not runtime-tested. |
 
-## What "Verified" Means
+The suite never claims runtime support it did not test. A report only records a
+runtime session when it was explicitly passed to the script.
 
-"CI structure tests pass" = filename conventions, frontmatter keys, 111 topics, 24-section presence, link resolution inside the repo. It is **not** a guarantee that your agent loads the skill at runtime — that depends on the agent's own skill loader.
+## Compatibility Matrix
+
+Statuses below reflect the offline suite. The generated
+[agent test results](agent-test-results.md) record the exact tested commit,
+per-criterion results, and known limitations.
+
+| Agent | Discovery | Verification | Notes |
+|---|---|---|---|
+| **OpenCode** | `.agents/skills/` (project) or `~/.config/opencode/skills` (user) | **partial** — offline contract passes; live session not recorded in this pass | Skill ID `production-engineering`; invoke with `@production-engineering` |
+| **Claude Code** | `~/.claude/skills/` or `.claude/skills/` | **partial** — layout-compatible; live session not recorded | Copy the skill directory; directory name must equal skill ID |
+| **Codex CLI** | `.agents/skills/` convention when supported | **partial** — layout-compatible; live session not recorded | Point the agent at the checkout or copy the skill into its skills path |
+| **Cursor** | none | **manual** | Paste topic Markdown into project rules or chat context |
+| **Generic Markdown agent** | filesystem | **pass** | Reads plain Markdown; no agent-specific integration |
+| **GitHub Copilot Chat** | none | **manual** | Reference docs in chat/PR context |
+
+Other agents may work through manual context injection. They are not listed as
+supported until someone runs the manual checks and reports the result.
+
+## What "Verified" Means Here
+
+The offline suite checks:
+
+- skill root and `SKILL.md` manifest (name, description size, frontmatter);
+- 111 topics, numbering, section structure, index consistency;
+- deterministic topic retrieval for representative queries;
+- workflow discoverability and decision-framework presence;
+- safety guardrails (no credential handling, no overclaim language);
+- no non-Markdown runtime dependency for the core knowledge;
+- install documentation for OpenCode, Claude Code, and `.agents/skills` readers.
+
+It does **not** prove that your agent's loader discovers the skill, or that a
+model will follow the decision framework. Those require a live session. See
+[agent-test-results.md](agent-test-results.md) for the manual verification steps.
 
 ## How Skills Are Structured Here (porting guide)
 
@@ -26,10 +58,18 @@ The core knowledge in this library is agent-agnostic Markdown — usable by **no
 
 ## Known Limitations
 
-- Skills cannot execute code — value is retrieval-time judgment.
-- No agent integration skips the repo's validation or the maintainer's judgment — agent output from this skill is a draft, not doctrine.
-- Announcements for new agents: report your agent + the 3 prompts you tried in [Discussions](https://github.com/ghanendrasahu/production-engineering/discussions) — we'll add it here.
+- Skills cannot execute code or enforce behavior at runtime; the value is retrieval-time judgment.
+- OpenCode, Claude Code, and Codex are not runtime-tested in the current published report; anything beyond **partial** is unverified until you run a session.
+- Cursor, Copilot Chat, and web chat require manual context injection.
+- Agent behavior varies by model/version — the same skill can yield different quality across versions; report yours.
+- A generated report is a point-in-time artifact; re-run the suite after changing the skill.
 
 ## Install Notes Per Agent
 
-See [installation.md](installation.md) for commands. Nothing in this repo modifies your global agent configuration automatically — copying or registering is **your** step, deliberately.
+See [installation.md](installation.md) for commands. Nothing in this repo modifies
+your global agent configuration automatically — copying or registering is **your**
+step, deliberately.
+
+To report a verified agent session, open an issue with the agent name/version,
+the prompts you used, a short output summary, and the commit SHA. We will update
+the matrix only when the evidence is reproducible.

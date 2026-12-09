@@ -1,13 +1,13 @@
 version: 2
 updates:
-  # GitHub Actions
+  # GitHub Actions — every action is pinned to a full commit SHA.
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
 
-  # Python (examples + scripts)
+  # Python examples and scripts.
   - package-ecosystem: pip
     directory: /examples/fastapi
     schedule:
@@ -15,6 +15,23 @@ updates:
     open-pull-requests-limit: 5
   - package-ecosystem: pip
     directory: /examples/distributed-systems
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: pip
+    directory: /examples/database-resilience
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  # Container base images — digests are pinned in Dockerfiles/compose files.
+  - package-ecosystem: docker
+    directory: /examples/distributed-systems
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: docker
+    directory: /examples/database-resilience
     schedule:
       interval: weekly
     open-pull-requests-limit: 5

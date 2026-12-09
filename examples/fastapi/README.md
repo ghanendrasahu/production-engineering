@@ -1,6 +1,6 @@
 # Example: FastAPI Production Skeleton
 
-Minimal-but-real FastAPI service demonstrating the controls the skill mandates: lifespan-managed resources, health/readiness, structured logs, Prometheus metrics, pydantic-settings config, idempotent mutation endpoint.
+Minimal-but-real FastAPI service demonstrating the controls the skill mandates: lifespan-managed resources, separate liveness/readiness, structured JSON logs, Prometheus metrics with bounded labels, request-size limits, pydantic-settings config, and an idempotent mutation endpoint.
 
 ## Layout
 
@@ -11,6 +11,18 @@ fastapi/
 ├── requirements.txt
 └── .env.example
 ```
+
+## Behavior worth reviewing
+
+- `GET /healthz` is **liveness only** — it never touches the database.
+- `GET /readyz` is **readiness** — bounded SQLite probe (1s timeout) and 503
+  while draining after shutdown starts. Replace the probe with your real
+  dependency ping in production.
+- Oversized bodies (>1 MiB by default) are rejected with 413 at the boundary.
+- Request logs are JSON (`structlog`) with a validated/generated `X-Request-Id`;
+  metrics use the resolved route template, not raw paths.
+- The idempotency store is deliberately bounded to 10,000 entries to
+  demonstrate that caches need limits as well as TTLs in production.
 
 ## Run
 

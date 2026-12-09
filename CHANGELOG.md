@@ -2,6 +2,47 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] — v2.0.0 hardening (2026-12-09)
+
+> Branch work only. No `v2.0.0` tag is claimed until the release workflow runs.
+
+### Added
+
+- **Machine-readable topic catalog** — `docs/topic-catalog.json` and `docs/topic-catalog.md` generated from topic frontmatter; 111 entries with `id`, `title`, `category`, `path`, `difficulty`, `maturity`, `roles`, `primary_sources`, `reviewed_at`, `review_status`, `summary`; drift-checked in CI
+- **Offline topic search CLI** — `scripts/search_topics.py` with keyword, role, and category filters
+- **Role bundles** — `docs/role-bundles.md` with curated entry points for backend, SRE, platform, database, security, performance, network, incident, and LLM work
+- **Agent compatibility suite (v2)** — structural + behavioral checks, per-agent criteria, pass/partial/manual status, tested-commit recording, JSON + Markdown reports (`scripts/agent_compatibility_check.py`)
+- **External link checker + warn-only workflow** — section-24-only scanning, example/localhost exclusions, 403/429 reported as `restricted`, weekly schedule, 30-day artifact
+- **Security workflows** — CodeQL (Python), dependency review, SBOM (SPDX JSON), container scan (Trivy/SARIF), release provenance attestations, least-privilege permissions
+- **Dependency approval policy** — `docs/dependency-policy.md`
+- **Dependency review and SBOM coverage** in `SECURITY.md`
+- **Unit-test matrix** — Python 3.11 and 3.12 with coverage threshold, JUnit and JSON reports
+- **FastAPI readiness check** — bounded DB probe; 503 when not ready; graceful shutdown
+- **Audit record** — `audit/v2.0.0-audit.md` with verified vs. unverified scope
+
+### Changed
+
+- `validate.yml` keeps the two required job names while adding catalog drift, agent suite, offline link parse, concurrency cancellation, and pinned actions
+- Example container images are pinned by digest (`python`, `rabbitmq`, `postgres`)
+- Dependabot covers example Docker images and the database-resilience requirements
+- `docs/supported-agents.md` now distinguishes **partial** (offline verified) from **manual** and never claims untested runtime support
+- `docs/review-matrix.md` states external-link and per-topic review limits explicitly
+- `README.md` rewritten for v2: offline/agent-neutral use, catalog/search, role bundles, release verification, upgrade, supply chain
+- `CITATION.cff` abstract and keywords updated; version remains the latest tagged release (1.2.0)
+
+### Security
+
+- CodeQL and dependency review added; SBOM, checksums, and build provenance attached to releases
+- Container scanning added for the example image
+- Release workflows declare only the permissions they need
+- `SECURITY.md` documents supported versions, scope, and controls that cannot run on unsupported repository plans
+
+### Not Verified in This Change
+
+- No live agent runtime session was executed; native agents remain `partial`
+- Release workflow, attestations, CodeQL results, and Trivy results were not executed in this environment
+- Workstreams 1–3 of the original brief were not supplied and are tracked as follow-up
+
 ## [1.2.0] — 2026-11-09
 
 ### Added
