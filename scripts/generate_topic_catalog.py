@@ -189,8 +189,8 @@ def render_markdown(catalog: list[dict]) -> str:
         + "They describe which functions usually own the topic; they are not "
         + "claims about required experience.",
         "",
-        "**Do not treat this catalog as a fact-check record.** It records " +
-        "structure and review state only.",
+        "**Do not treat this catalog as a fact-check record.** It records "
+        + "structure and review state only.",
         "",
         f"## All topics ({len(catalog)})",
         "",

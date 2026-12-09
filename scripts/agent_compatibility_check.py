@@ -29,6 +29,7 @@ agents and untested runtime tier never fail the build by themselves.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import re
 import subprocess
@@ -126,7 +127,6 @@ RETRIEVAL_QUERIES = [
 
 
 _READ_CACHE: dict[Path, str] = {}
-_TOPIC_CACHE: list[dict] | None = None
 
 
 class Check:
@@ -170,10 +170,8 @@ def section(text: str, heading: str) -> str:
     return match.group(1) if match else ""
 
 
+@functools.lru_cache(maxsize=1)
 def topic_entries() -> list[dict]:
-    global _TOPIC_CACHE
-    if _TOPIC_CACHE is not None:
-        return _TOPIC_CACHE
     entries = []
     for path in sorted(TOPICS.glob("[0-9][0-9][0-9]-*.md")):
         text = read(path)
@@ -187,7 +185,6 @@ def topic_entries() -> list[dict]:
                 "summary": " ".join(summary.split()),
             }
         )
-    _TOPIC_CACHE = entries
     return entries
 
 

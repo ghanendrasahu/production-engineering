@@ -168,11 +168,10 @@ def render_markdown(report: dict) -> str:
         "",
         "| Total | OK | Restricted | Broken | Unreachable | Skipped examples |",
         "|---|---|---|---|---|---|",
-        f"| {summary['total']} | {summary['ok']} | {summary['restricted']} | "
-        f"{summary['broken']} | {summary['unreachable']} | {summary['skipped']} |",
+        f"| {summary['total']} | {summary['ok']} | {summary['restricted']} | {summary['broken']} | {summary['unreachable']} | {summary['skipped']} |",
         "",
-        "`restricted` means the server refused the check (403/405/429); it is not " +
-        "treated as broken. `skipped` covers example/placeholder hosts only.",
+        "`restricted` means the server refused the check (403/405/429); it is not "
+        + "treated as broken. `skipped` covers example/placeholder hosts only.",
         "",
         "## Broken / Unreachable",
         "",
