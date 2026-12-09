@@ -1,7 +1,7 @@
 """Release metadata consistency and release-workflow guardrails.
 
 These tests fail when the version-bearing files drift apart or when the release
-workflow stops producing the documented, attested artifacts.
+workflow stops producing the documented, validated, attested artifacts.
 """
 
 import re
@@ -12,6 +12,7 @@ SKILL = REPO / ".agents" / "skills" / "production-engineering" / "SKILL.md"
 CITATION = REPO / "CITATION.cff"
 CHANGELOG = REPO / "CHANGELOG.md"
 README = REPO / "README.md"
+PYPROJECT = REPO / "pyproject.toml"
 RELEASE_WORKFLOW = REPO / ".github" / "workflows" / "release.yml"
 RELEASE_DOC = REPO / "docs" / "releasing.md"
 
@@ -56,12 +57,19 @@ def _readme_version() -> str:
     return match.group(1)
 
 
+def _pyproject_version() -> str:
+    match = re.search(rf'(?m)^version\s*=\s*"({SEMVER})"', _read(PYPROJECT))
+    assert match, "pyproject.toml is missing a project version"
+    return match.group(1)
+
+
 def test_version_bearing_files_agree():
     versions = {
         "SKILL.md": _skill_version(),
         "CITATION.cff": _citation_version(),
         "CHANGELOG.md": _changelog_release()[0],
         "README.md": _readme_version(),
+        "pyproject.toml": _pyproject_version(),
     }
     assert len(set(versions.values())) == 1, f"version drift: {versions}"
 
@@ -73,17 +81,23 @@ def test_citation_date_matches_changelog_release_date():
     )
 
 
-def test_release_workflow_guards_and_attests():
+def test_release_workflow_guards_validates_attests_and_notes():
     workflow = _read(RELEASE_WORKFLOW)
     for required in (
-        'tags:\n      - "v*"',
+        'tags:\n      - "v*.*.*"',
         "Verify SemVer tag and main ancestry",
         "git merge-base --is-ancestor",
+        "scripts/validate_release.py",
+        "scripts/build_release_bundle.py",
         "pytest tests/ -q",
         "attest-build-provenance",
         "SHA256SUMS",
         "sbom.spdx.json",
+        "release-manifest.json",
+        "release-validation.json",
+        "RELEASE_NOTES.md",
         'gh release create "$GITHUB_REF_NAME"',
+        "--notes-file",
         "--prerelease",
     ):
         assert required in workflow, f"release.yml missing: {required}"
@@ -93,5 +107,11 @@ def test_release_runbook_is_present_and_linked():
     assert RELEASE_DOC.exists(), "docs/releasing.md is missing"
     assert "docs/releasing.md" in _read(README), "README does not link the release runbook"
     doc = _read(RELEASE_DOC)
-    for required in ("Semantic Versioning", "Pre-release checklist", "Rollback"):
+    for required in (
+        "Semantic Versioning",
+        "Pre-release checklist",
+        "Verification",
+        "Rollback",
+        "release-manifest.json",
+    ):
         assert required in doc, f"docs/releasing.md missing section: {required}"
