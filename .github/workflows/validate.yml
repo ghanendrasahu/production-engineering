@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: validate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     name: Topic coverage + skill structure
@@ -32,14 +36,72 @@ jobs:
       - name: Topic index drift check
         run: python scripts/generate_topic_index.py --check
 
+      - name: Topic catalog drift check
+        run: python scripts/generate_topic_catalog.py --check
+
       - name: Unit tests
         run: |
           python -m pip install --upgrade pip
           python -m pip install "pytest>=8,<9"
           pytest tests/ -q
 
-      - name: Agent compatibility check (structural)
-        run: python scripts/agent_compatibility_check.py
+      - name: Agent compatibility check (structural + behavioral)
+        run: python scripts/agent_compatibility_check.py --check --commit "$GITHUB_SHA"
+
+      - name: External link parse check (offline, no requests)
+        run: |
+          python scripts/check_external_links.py --offline \
+            --json reports/external-links-parse.json \
+            --markdown reports/external-links-parse.md
+
+      - name: Upload structural reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: structural-reports
+          path: reports/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  tests:
+    name: Unit tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install test tooling
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "pytest>=8,<9" "pytest-cov>=5,<7" "pytest-json-report>=1.5,<2"
+
+      - name: Tests with coverage and JSON/JUnit reports
+        run: |
+          mkdir -p reports
+          pytest tests/ -q \
+            --cov=scripts \
+            --cov-report=term-missing \
+            --cov-fail-under=65 \
+            --junitxml="reports/junit-${{ matrix.python-version }}.xml" \
+            --json-report \
+            --json-report-file="reports/pytest-${{ matrix.python-version }}.json"
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports-${{ matrix.python-version }}
+          path: reports/
+          if-no-files-found: ignore
+          retention-days: 14
 
   examples:
     name: Example validation (FastAPI + agent orchestrator)

@@ -1,0 +1,1824 @@
+[
+  {
+    "id": 1,
+    "title": "Rate Limiting",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/001-rate-limiting.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A control that bounds how many requests a client or operation may make per time window, rejecting or delaying excess traffic."
+  },
+  {
+    "id": 2,
+    "title": "Caching",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/002-caching.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Storing the result of expensive work close to consumers so repeat requests are served cheaply and quickly, with a defined freshness and eviction policy."
+  },
+  {
+    "id": 3,
+    "title": "Load Balancing",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/003-load-balancing.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Distributing incoming connections or requests across multiple backend instances so no single instance is overwhelmed and failed instances stop receiving traffic."
+  },
+  {
+    "id": 4,
+    "title": "Reverse Proxies",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/004-reverse-proxies.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A server positioned in front of application origins that accepts client requests, performs cross-cutting duties (TLS termination, routing, caching, compression, security headers), and forwards to the origin."
+  },
+  {
+    "id": 5,
+    "title": "API Gateways",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/005-api-gateways.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A single managed entry point for client APIs that centralizes cross-cutting concerns — routing, authentication, authorization, rate limiting, quotas, transformation, and observability — and routes requests to backend services."
+  },
+  {
+    "id": 6,
+    "title": "CI/CD",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/006-ci-cd.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Continuous Integration (every push is tested and merged hot) + Continuous Delivery/Deployment (every green build is a releasable, automatically deployed artifact)."
+  },
+  {
+    "id": 7,
+    "title": "Docker",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/007-docker.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A packaging format and runtime for applications + dependencies as immutable, layered images that run identically on laptop, CI, and production."
+  },
+  {
+    "id": 8,
+    "title": "Kubernetes",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/008-kubernetes.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "platform-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A declarative container-orchestration platform: you describe desired state (Deployments, Services, ConfigMaps) and controllers continuously reconcile reality toward it."
+  },
+  {
+    "id": 9,
+    "title": "Service Discovery",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/009-service-discovery.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The mechanism by which services locate the network addresses of their dependencies dynamically, so instances can come and go without static configuration."
+  },
+  {
+    "id": 10,
+    "title": "Circuit Breakers",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/010-circuit-breakers.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A client-side pattern that tracks failures to a dependency and, after a threshold, short-circuits calls (fails fast without sending them) for a cooldown period, then half-opens to probe recovery."
+  },
+  {
+    "id": 11,
+    "title": "Timeouts",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/011-timeouts.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A bound on how long an operation may wait for a result before it is abandoned with an error; every blocking operation that crosses a process or network boundary must have one."
+  },
+  {
+    "id": 12,
+    "title": "Retries",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/012-retries.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Re-executing a failed operation, bounded in attempts and budget, typically only for transient, retryable failures."
+  },
+  {
+    "id": 13,
+    "title": "Exponential Backoff",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/013-exponential-backoff.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A delay strategy for retries in which the wait grows multiplicatively (e.g., 100ms, 200, 400, 800…) and is capped, usually combined with random jitter."
+  },
+  {
+    "id": 14,
+    "title": "Idempotency",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/014-idempotency.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A property of an operation such that performing it once or many times has the same observable effect; for APIs, the client supplies an idempotency key and the server dedupes by it."
+  },
+  {
+    "id": 15,
+    "title": "Message Queues",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/015-message-queues.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A broker that stores messages from producers until consumers acknowledge them, providing at-least-once delivery, buffering, and load leveling."
+  },
+  {
+    "id": 16,
+    "title": "Pub/Sub",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/016-pub-sub.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A messaging pattern where producers publish to a topic and every subscribed consumer group receives its own copy — one-to-many fanout, no consumer competing for a single stream of messages."
+  },
+  {
+    "id": 17,
+    "title": "Event-Driven Architecture",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/017-event-driven-architecture.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "An architectural style in which services communicate by emitting and reacting to immutable facts (events) rather than by issuing remote procedure calls; the event is the integration contract."
+  },
+  {
+    "id": 18,
+    "title": "Distributed Transactions",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/018-distributed-transactions.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A transaction spanning multiple services or databases that must commit or roll back as a unit; in practice achieved via 2PC/XA protocols or via saga orchestration, since strict atomic durability across services is rarely available."
+  },
+  {
+    "id": 19,
+    "title": "Saga Pattern",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/019-saga-pattern.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "An implementation of a distributed transaction as a sequence of local transactions, each publishing an event/message, with compensating actions defined for each step to undo prior steps on failure."
+  },
+  {
+    "id": 20,
+    "title": "Dead Letter Queues",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/020-dead-letter-queues.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A holding queue (or parking lot) where messages that repeatedly fail processing are diverted after a retry limit, so one poison message cannot stall the pipeline and failures stay visible for inspection and replay."
+  },
+  {
+    "id": 21,
+    "title": "Cron Jobs",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/021-cron-jobs.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Time-scheduled execution of jobs (a crontab entry or platform scheduler) that run periodic tasks such as reports, cleanups, reconciliations, and cache warming."
+  },
+  {
+    "id": 22,
+    "title": "WebSockets",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/022-websockets.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A protocol (RFC 6455) that upgrades an HTTP connection to a persistent, bidirectional message channel; both sides can send frames anytime."
+  },
+  {
+    "id": 23,
+    "title": "Long Polling",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/023-long-polling.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A client requests an update; the server holds the request open until data is available (or a timeout), responds, and the client immediately re-requests — emulating push with plain HTTP."
+  },
+  {
+    "id": 24,
+    "title": "Server-Sent Events",
+    "category": "A",
+    "path": ".agents/skills/production-engineering/topics/024-server-sent-events.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A one-way HTTP stream (`text/event-stream`) from server to client — the standard answer for server→client push when the client doesn't need to send anything back."
+  },
+  {
+    "id": 25,
+    "title": "Database Indexing",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/025-database-indexing.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "An ordered auxiliary structure (usually a B-tree) that lets the database locate rows without scanning the whole table, at the cost of extra storage and slower writes."
+  },
+  {
+    "id": 26,
+    "title": "Query Optimization",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/026-query-optimization.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The discipline of shaping queries, schemas, and plans to minimize database work per request — read plans, remove waste, and verify with measurements."
+  },
+  {
+    "id": 27,
+    "title": "N+1 Queries",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/027-n-plus-1-queries.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Issuing one query for a parent list and then one additional query per row for the children — N+1 round trips instead of one."
+  },
+  {
+    "id": 28,
+    "title": "Connection Pooling",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/028-connection-pooling.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Maintaining a reusable set of database connections so request handlers borrow and return them instead of opening a TCP+TLS+auth handshake per query."
+  },
+  {
+    "id": 29,
+    "title": "Read Replicas",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/029-read-replicas.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "One or more asynchronous (or semi-sync) standby copies of the primary database that serve read-only traffic, offloading the primary."
+  },
+  {
+    "id": 30,
+    "title": "Sharding",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/030-sharding.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Horizontal partitioning of a dataset across multiple independent database instances (shards), each owning a subset by key range or hash."
+  },
+  {
+    "id": 31,
+    "title": "Partitioning",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/031-partitioning.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Splitting one large table into physical partitions (by range, list, or hash of a key) inside a single database for faster scans, cheaper purges, and better maintenance."
+  },
+  {
+    "id": 32,
+    "title": "Replication",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/032-replication.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Copying data from a source database to one or more targets continuously, so multiple nodes hold the same data for durability, availability, and read scale."
+  },
+  {
+    "id": 33,
+    "title": "Leader Election",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/033-leader-election.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The process by which a group of nodes agrees on one leader to coordinate writes or critical sections, with the others standing by to take over on failure."
+  },
+  {
+    "id": 34,
+    "title": "CAP Theorem",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/034-cap-theorem.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "In the presence of a network partition (P), a distributed system must choose between consistency (C — all nodes see the same data) and availability (A — every request gets a non-error response). When the network is healthy you get both; the theorem only constrains partition behavior."
+  },
+  {
+    "id": 35,
+    "title": "Eventual Consistency",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/035-eventual-consistency.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A consistency model in which, absent new updates, all replicas converge to the same value after some (usually sub-second) propagation delay; readers may observe stale data in the interim."
+  },
+  {
+    "id": 36,
+    "title": "Optimistic Locking",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/036-optimistic-locking.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A concurrency control that assumes conflicts are rare: instead of taking a lock first, it reads a version (or timestamp) with the row and rejects the update if the version changed since the read."
+  },
+  {
+    "id": 37,
+    "title": "Pessimistic Locking",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/037-pessimistic-locking.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A concurrency control that takes a row-level lock before reading/writing so no other transaction can modify (or depending on level, read) the row until commit."
+  },
+  {
+    "id": 38,
+    "title": "Distributed Locks",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/038-distributed-locks.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A mutual-exclusion mechanism spanning multiple processes/nodes — exactly one holder across the fleet — typically implemented on Redis, etcd, or a database."
+  },
+  {
+    "id": 39,
+    "title": "Race Conditions",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/039-race-conditions.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A bug class in which the correctness of an operation depends on the interleaving of concurrent execution — outcome varies nondeterministically with scheduling."
+  },
+  {
+    "id": 40,
+    "title": "Deadlocks",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/040-deadlocks.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A cycle of transactions each waiting for a lock held by another; none can proceed; the database detects the cycle and aborts one victim."
+  },
+  {
+    "id": 41,
+    "title": "Memory Leaks",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/041-memory-leaks.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Memory allocated but never released, growing unboundedly over process lifetime — caches without eviction, unclosed resources, accumulating lists, reference cycles, or leaks in native extensions."
+  },
+  {
+    "id": 42,
+    "title": "Garbage Collection",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/042-garbage-collection.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Automatic reclamation of unreachable memory; in CPython, reference counting plus a generational cycle detector; in JVM/Go/JavaScript-style engines, tracing collectors (G1, ZGC, concurrent mark-sweep) with pause characteristics."
+  },
+  {
+    "id": 43,
+    "title": "Thread Safety",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/043-thread-safety.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A property of code that is correct when accessed by multiple threads concurrently — no data races, corrupted invariants, or visibility anomalies."
+  },
+  {
+    "id": 44,
+    "title": "Backpressure",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/044-backpressure.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Flow control that propagates demand signals upstream so producers stop overwhelming consumers â€” the opposite of unbounded queueing that hides overload until collapse."
+  },
+  {
+    "id": 45,
+    "title": "Autoscaling",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/045-autoscaling.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Autoscaling automatically adds or removes capacity in response to live metrics via target-tracking, step, or scheduled policies, replacing static capacity guesses with a feedback loop."
+  },
+  {
+    "id": 46,
+    "title": "Horizontal Scaling",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/046-horizontal-scaling.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Horizontal scaling adds more instances of the same service behind a load balancer instead of enlarging one. Capacity grows by adding nodes until a shared dependency becomes the bottleneck."
+  },
+  {
+    "id": 47,
+    "title": "Vertical Scaling",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/047-vertical-scaling.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Vertical scaling (scale-up) enlarges a single node — more CPU, RAM, disk, or bandwidth — instead of adding nodes. It preserves locality and simplicity but has a hard ceiling and usually needs a restart."
+  },
+  {
+    "id": 48,
+    "title": "CDN",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/048-cdn.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A Content Delivery Network is a geographically distributed set of edge servers that cache and serve content close to users, offloading the origin. It combines anycast/BGP routing, a caching tier, TLS termination, and often WAF/DDoS protection."
+  },
+  {
+    "id": 49,
+    "title": "Edge Caching",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/049-edge-caching.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Edge caching stores repeatable responses at the network edge — CDN PoPs, Cloudflare, Fastly, or an API gateway edge tier — and serves them without contacting the origin. It is the mechanism of keys, TTLs, revalidation, and eviction that makes a CDN work for dynamic traffic."
+  },
+  {
+    "id": 50,
+    "title": "Cache Invalidation",
+    "category": "B",
+    "path": ".agents/skills/production-engineering/topics/050-cache-invalidation.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer",
+      "software-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Cache invalidation removes or supersedes cached entries when underlying data changes so readers never observe stale values."
+  },
+  {
+    "id": 51,
+    "title": "Feature Flags",
+    "category": "C",
+    "path": ".agents/skills/production-engineering/topics/051-feature-flags.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "software-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A runtime switch (evaluated per user/context) that turns a code path on or off without redeploying; decouples *deploying* code from *releasing* behavior."
+  },
+  {
+    "id": 52,
+    "title": "Blue-Green Deployment",
+    "category": "C",
+    "path": ".agents/skills/production-engineering/topics/052-blue-green-deployment.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "software-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Two full production environments (blue = current, green = new); deploy to green, validate, then switch all traffic over; rollback = flip back."
+  },
+  {
+    "id": 53,
+    "title": "Canary Releases",
+    "category": "C",
+    "path": ".agents/skills/production-engineering/topics/053-canary-releases.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "software-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Route a small percentage of real traffic to the new version; watch metrics; ramp gradually; auto-rollback if SLIs degrade."
+  },
+  {
+    "id": 54,
+    "title": "Rolling Deployments",
+    "category": "C",
+    "path": ".agents/skills/production-engineering/topics/054-rolling-deployments.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "software-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Gradually replace instances of the old version with the new, maintaining service availability throughout (maxSurge/maxUnavailable budgets)."
+  },
+  {
+    "id": 55,
+    "title": "Rollbacks",
+    "category": "C",
+    "path": ".agents/skills/production-engineering/topics/055-rollbacks.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "software-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Reverting a deploy to the last known-good state promptly — the most important and most neglected production capability; a rollback you haven't rehearsed doesn't exist."
+  },
+  {
+    "id": 56,
+    "title": "Health Checks",
+    "category": "C",
+    "path": ".agents/skills/production-engineering/topics/056-health-checks.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "software-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "An endpoint (`/healthz`) reporting whether the process can serve requests; consumed by load balancers, orchestrators, and monitoring to route traffic and restart unhealthy instances."
+  },
+  {
+    "id": 57,
+    "title": "Liveness & Readiness Probes",
+    "category": "C",
+    "path": ".agents/skills/production-engineering/topics/057-liveness-and-readiness-probes.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "software-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Kubernetes (or LB) mechanisms distinguishing **liveness** — is the process dead/hung (restart it) — from **readiness** — can it serve traffic right now (include/exclude from endpoints)."
+  },
+  {
+    "id": 58,
+    "title": "Monitoring",
+    "category": "C",
+    "path": ".agents/skills/production-engineering/topics/058-monitoring.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "software-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Continuous collection and visualization of system/app signals (from external probes to internal metrics) to know the current state and trend of the service."
+  },
+  {
+    "id": 59,
+    "title": "Logging",
+    "category": "C",
+    "path": ".agents/skills/production-engineering/topics/059-logging.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "software-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Structured, searchable, retained records of discrete events (requests, errors, decisions) enabling post-hoc search, debugging, and audit."
+  },
+  {
+    "id": 60,
+    "title": "Distributed Tracing",
+    "category": "C",
+    "path": ".agents/skills/production-engineering/topics/060-distributed-tracing.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "software-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "End-to-end recording of one request's journey across services — a tree of spans (name, start/end, attributes) sharing a trace_id — reconstructing causality and latency attribution across boundaries."
+  },
+  {
+    "id": 61,
+    "title": "Metrics",
+    "category": "C",
+    "path": ".agents/skills/production-engineering/topics/061-metrics.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "software-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Numeric time series measured at intervals (counters, gauges, histograms) enabling aggregation, alerting, and trend analysis; the cheapest observability signal per decision."
+  },
+  {
+    "id": 62,
+    "title": "Alerts",
+    "category": "C",
+    "path": ".agents/skills/production-engineering/topics/062-alerts.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "software-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Automated notifications to humans when metrics/logs indicate actionable conditions — the bridge from observability to human response."
+  },
+  {
+    "id": 63,
+    "title": "SLOs",
+    "category": "C",
+    "path": ".agents/skills/production-engineering/topics/063-slos.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "software-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Service Level Objective — the target value of an SLI over a rolling window (e.g., 99.9% of HTTP requests succeed with latency < 300ms, measured monthly); the explicit reliability contract."
+  },
+  {
+    "id": 64,
+    "title": "SLIs",
+    "category": "C",
+    "path": ".agents/skills/production-engineering/topics/064-slis.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "software-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Service Level Indicator — the concrete measurement behind an SLO, e.g., proportion of requests completing <300ms without server error, computed over a window."
+  },
+  {
+    "id": 65,
+    "title": "Error Budgets",
+    "category": "C",
+    "path": ".agents/skills/production-engineering/topics/065-error-budgets.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "software-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The allowed unreliability derived from an SLO (1 − SLO) over the window — e.g., 43.2 min/30d at 99.9% — managed as a resource to spend on risk, not a metric to mourn."
+  },
+  {
+    "id": 66,
+    "title": "Observability",
+    "category": "C",
+    "path": ".agents/skills/production-engineering/topics/066-observability.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "software-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The property of a system whose internal state can be understood from its outputs — logs, metrics, traces — enabling answers to questions you did **not** anticipate at design time."
+  },
+  {
+    "id": 67,
+    "title": "Secrets Management",
+    "category": "D",
+    "path": ".agents/skills/production-engineering/topics/067-secrets-management.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "security-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Storage, distribution, rotation, and audit of credentials (API keys, DB passwords, certs) so they never live in source code, images, or logs."
+  },
+  {
+    "id": 68,
+    "title": "IAM",
+    "category": "D",
+    "path": ".agents/skills/production-engineering/topics/068-iam.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "security-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Identity and access management — the system of users, roles, policies, and least-privilege permissions that decides who can do what against which resource."
+  },
+  {
+    "id": 69,
+    "title": "OAuth",
+    "category": "D",
+    "path": ".agents/skills/production-engineering/topics/069-oauth.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "security-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "An authorization framework (OAuth 2.0/2.1) in which a user grants a third-party application limited access to their resources on another service, without sharing their password."
+  },
+  {
+    "id": 70,
+    "title": "JWT Rotation",
+    "category": "D",
+    "path": ".agents/skills/production-engineering/topics/070-jwt-rotation.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "security-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The practice of issuing short-lived access tokens paired with long-lived but revocable refresh tokens, where refresh tokens rotate on each use so token theft has a bounded window and reuse is detectable."
+  },
+  {
+    "id": 71,
+    "title": "TLS",
+    "category": "D",
+    "path": ".agents/skills/production-engineering/topics/071-tls.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "security-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Transport Layer Security — the protocol providing encryption, integrity, and server authentication on the wire, using certificates issued by a chain rooted at a trusted CA."
+  },
+  {
+    "id": 72,
+    "title": "Encryption at Rest",
+    "category": "D",
+    "path": ".agents/skills/production-engineering/topics/072-encryption-at-rest.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "security-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Encrypting data stored on disk or in backups/snapshots so that stolen storage media or snapshot leaks yield ciphertext, decryptable only with the keys."
+  },
+  {
+    "id": 73,
+    "title": "Encryption in Transit",
+    "category": "D",
+    "path": ".agents/skills/production-engineering/topics/073-encryption-in-transit.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "security-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Encrypting data while it moves between systems (TLS, SSH, VPN, mTLS) so network observers and on-path attackers see ciphertext."
+  },
+  {
+    "id": 74,
+    "title": "WAF",
+    "category": "D",
+    "path": ".agents/skills/production-engineering/topics/074-waf.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "security-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A web application firewall — a filtering layer at the HTTP edge (or in the app) that inspects requests against rules for injection, bots, and known-bad patterns, and blocks/challenge/log them before the origin sees them."
+  },
+  {
+    "id": 75,
+    "title": "DDoS Protection",
+    "category": "D",
+    "path": ".agents/skills/production-engineering/topics/075-ddos-protection.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "security-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Defenses against denial-of-service attacks — volumetric (flood bandwidth), protocol (SYN floods), and application-layer (expensive query floods) — absorbing or filtering hostile traffic before it exhausts capacity."
+  },
+  {
+    "id": 76,
+    "title": "CORS",
+    "category": "D",
+    "path": ".agents/skills/production-engineering/topics/076-cors.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "security-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Cross-Origin Resource Sharing — the browser-enforced mechanism controlling which origins may read responses from a server; preflight (OPTIONS) checks for non-simple requests."
+  },
+  {
+    "id": 77,
+    "title": "CSRF",
+    "category": "D",
+    "path": ".agents/skills/production-engineering/topics/077-csrf.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "security-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Cross-Site Request Forgery — an attack in which a victim's browser, already authenticated via cookies, is tricked into submitting a forged state-changing request the attacker controls."
+  },
+  {
+    "id": 78,
+    "title": "SQL Injection",
+    "category": "D",
+    "path": ".agents/skills/production-engineering/topics/078-sql-injection.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "security-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "An attack in which untrusted input is concatenated into a SQL string and alters the query's structure — reading, corrupting, or deleting data and sometimes escalating to OS commands."
+  },
+  {
+    "id": 79,
+    "title": "XSS",
+    "category": "D",
+    "path": ".agents/skills/production-engineering/topics/079-xss.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "security-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Cross-Site Scripting — injecting attacker-controlled script into pages other users render; stored (persisted in DB, hits everyone), reflected (echoed in the response), or DOM-based (client-side templates write untrusted data into innerHTML)."
+  },
+  {
+    "id": 80,
+    "title": "SSRF",
+    "category": "D",
+    "path": ".agents/skills/production-engineering/topics/080-ssrf.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "security-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Server-Side Request Forgery â€” tricking the server into making HTTP requests to destinations of the attacker's choosing: cloud metadata endpoints (169.254.169.254), internal services, or arbitrary external hosts."
+  },
+  {
+    "id": 81,
+    "title": "Database Migrations",
+    "category": "E",
+    "path": ".agents/skills/production-engineering/topics/081-database-migrations.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Version-controlled, sequential, reversible scripts that evolve the schema in lockstep with the code — the database's own change history."
+  },
+  {
+    "id": 82,
+    "title": "Schema Versioning",
+    "category": "E",
+    "path": ".agents/skills/production-engineering/topics/082-schema-versioning.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "database-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Tracking which schema version each environment and application instance expects, and enforcing that code and schema evolve together safely."
+  },
+  {
+    "id": 83,
+    "title": "Disaster Recovery",
+    "category": "F",
+    "path": ".agents/skills/production-engineering/topics/083-disaster-recovery.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The set of policies, runbooks, and infrastructure that restore service after catastrophic events (region loss, data corruption, ransomware, mass accidental deletion); measured by **RPO** (acceptable data loss) and **RTO** (acceptable downtime)."
+  },
+  {
+    "id": 84,
+    "title": "Backups",
+    "category": "F",
+    "path": ".agents/skills/production-engineering/topics/084-backups.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Time-stamped, recoverable copies of data at multiple points, protected from the same failures that threaten the primary, with verified restore capability."
+  },
+  {
+    "id": 85,
+    "title": "Failover",
+    "category": "F",
+    "path": ".agents/skills/production-engineering/topics/085-failover.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The automatic or manual reassignment of traffic from a failed component (node, DB, AZ, region) to a healthy standby, minimizing error rate and duration."
+  },
+  {
+    "id": 86,
+    "title": "Multi-Region Deployment",
+    "category": "F",
+    "path": ".agents/skills/production-engineering/topics/086-multi-region-deployment.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Running the system in two or more geographic regions concurrently — active-active (both serve) or active-passive (standby serves failover) — for survive-region loss, latency, or data residency."
+  },
+  {
+    "id": 87,
+    "title": "Chaos Engineering",
+    "category": "F",
+    "path": ".agents/skills/production-engineering/topics/087-chaos-engineering.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The discipline of injecting controlled failures (kill instances, delay networks, fill disks, corrupt caches) into systems to discover weaknesses before they cause incidents, under observation with a clear hypothesis."
+  },
+  {
+    "id": 88,
+    "title": "Cost Optimization",
+    "category": "F",
+    "path": ".agents/skills/production-engineering/topics/088-cost-optimization.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "platform-engineer",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Continuous engineering of spend against value — sizing, pricing models, architecture efficiency, idle waste elimination — while never compromising required reliability."
+  },
+  {
+    "id": 89,
+    "title": "Cold Starts",
+    "category": "G",
+    "path": ".agents/skills/production-engineering/topics/089-cold-starts.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "performance-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The extra latency of the first invocation after a serverless/container instance is created — runtime boot, dependency load, app initialization (model loading, connection setup) before the first byte of business logic runs."
+  },
+  {
+    "id": 90,
+    "title": "Serverless Limits",
+    "category": "G",
+    "path": ".agents/skills/production-engineering/topics/090-serverless-limits.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "performance-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Hard platform ceilings for FaaS/serverless workloads: execution timeout (Lambda 15min), memory (Lambda 10GB), payload (6MB sync / 256KB async invocation), concurrency (1000/region default, soft), ephemeral storage (10GB /tmp), cold-start behavior, and per-request pricing."
+  },
+  {
+    "id": 91,
+    "title": "Latency",
+    "category": "G",
+    "path": ".agents/skills/production-engineering/topics/091-latency.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "performance-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The elapsed time from request arrival to response delivery (often split: DNS, connect, TLS, TTFB/wait, body transfer); measured as a distribution, never an average."
+  },
+  {
+    "id": 92,
+    "title": "Throughput",
+    "category": "G",
+    "path": ".agents/skills/production-engineering/topics/092-throughput.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "performance-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The rate of completed work per unit time — requests per second, messages per second, rows per second; the system's capacity envelope, bounded by the slowest stage and available resource."
+  },
+  {
+    "id": 93,
+    "title": "P99 Latency",
+    "category": "G",
+    "path": ".agents/skills/production-engineering/topics/093-p99-latency.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "performance-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The 99th-percentile response time — 1 in 100 requests is slower than this; the SLO-relevant figure for tail experience."
+  },
+  {
+    "id": 94,
+    "title": "Tail Latency",
+    "category": "G",
+    "path": ".agents/skills/production-engineering/topics/094-tail-latency.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "performance-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The slowest fraction of requests — the tail of the distribution; in distributed calls with N parallel subrequests, the request itself is slow if ANY subrequest is (tail amplification)."
+  },
+  {
+    "id": 95,
+    "title": "Network Partitions",
+    "category": "H",
+    "path": ".agents/skills/production-engineering/topics/095-network-partitions.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "network-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A failure mode in which nodes in a distributed system are alive but cannot communicate with each other (dropped packets, saturated links, routing failure, AZ isolation) — the defining failure of distributed systems."
+  },
+  {
+    "id": 96,
+    "title": "Clock Skew",
+    "category": "H",
+    "path": ".agents/skills/production-engineering/topics/096-clock-skew.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "network-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The difference in wall-clock time between nodes (NTP-synced clocks typically ± 10-100ms on LAN, worse over WAN/VMs; unsynced clocks can be minutes off)."
+  },
+  {
+    "id": 97,
+    "title": "DNS",
+    "category": "H",
+    "path": ".agents/skills/production-engineering/topics/097-dns.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "network-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The hierarchical distributed database mapping human-readable names to IP addresses (and other records), with caching resolvers at every level."
+  },
+  {
+    "id": 98,
+    "title": "TCP vs UDP",
+    "category": "H",
+    "path": ".agents/skills/production-engineering/topics/098-tcp-vs-udp.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "network-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "TCP: connection-oriented, ordered, reliable, congestion-controlled byte stream. UDP: connectionless datagrams — no ordering, no delivery guarantee, no flow control, minimal overhead."
+  },
+  {
+    "id": 99,
+    "title": "HTTP/2 & HTTP/3",
+    "category": "H",
+    "path": ".agents/skills/production-engineering/topics/099-http-2-and-http-3.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "network-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The modern binary HTTP transports. HTTP/2 (RFC 7540): multiplexed streams over one TCP connection with HPACK header compression. HTTP/3 (RFC 9114): same semantics over QUIC (UDP) — no TCP head-of-line blocking, faster handshakes, better mobility."
+  },
+  {
+    "id": 100,
+    "title": "gRPC",
+    "category": "H",
+    "path": ".agents/skills/production-engineering/topics/100-grpc.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "network-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A high-performance RPC framework: Protocol Buffers + HTTP/2 transport, generating typed clients/servers with unary, server-streaming, client-streaming, and bidirectional streaming methods."
+  },
+  {
+    "id": 101,
+    "title": "Webhooks",
+    "category": "H",
+    "path": ".agents/skills/production-engineering/topics/101-webhooks.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "network-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "HTTP callbacks: a service POSTs a signed event payload to a URL you register — server-to-server push replacing polling of the provider's API."
+  },
+  {
+    "id": 102,
+    "title": "API Versioning",
+    "category": "H",
+    "path": ".agents/skills/production-engineering/topics/102-api-versioning.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "network-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The practice of evolving APIs while keeping existing clients working — by path (`/v1/`), header (`Accept: application/vnd.app.v2+json`), or date — with a documented deprecation lifecycle."
+  },
+  {
+    "id": 103,
+    "title": "Semantic Versioning",
+    "category": "H",
+    "path": ".agents/skills/production-engineering/topics/103-semantic-versioning.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "backend-engineer",
+      "network-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "`MAJOR.MINOR.PATCH` (semver 2.0.0): MAJOR = incompatible API changes, MINOR = backwards-compatible features, PATCH = backwards-compatible fixes — a machine- and human-readable change contract."
+  },
+  {
+    "id": 104,
+    "title": "Infrastructure as Code",
+    "category": "I",
+    "path": ".agents/skills/production-engineering/topics/104-infrastructure-as-code.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "devops-engineer",
+      "platform-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Describing infrastructure (networks, clusters, DBs, DNS, IAM) in declarative version-controlled code, applied by automation — reproducible, reviewable, auditable."
+  },
+  {
+    "id": 105,
+    "title": "Terraform",
+    "category": "I",
+    "path": ".agents/skills/production-engineering/topics/105-terraform.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "devops-engineer",
+      "platform-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The dominant multi-cloud IaC tool: HCL-declared resources, a state file reconciling desired vs actual, and a plan/apply workflow."
+  },
+  {
+    "id": 106,
+    "title": "Helm Charts",
+    "category": "I",
+    "path": ".agents/skills/production-engineering/topics/106-helm-charts.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "devops-engineer",
+      "platform-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Parameterized Kubernetes YAML packages (charts) with templates, default values, and release history — `helm install/upgrade/rollback` manages versioned application deployments."
+  },
+  {
+    "id": 107,
+    "title": "Build Caching",
+    "category": "I",
+    "path": ".agents/skills/production-engineering/topics/107-build-caching.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "devops-engineer",
+      "platform-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "Reusing prior compilation artifacts, dependency downloads, and layer results so builds take seconds instead of minutes — correctness-preserving, keyed by inputs."
+  },
+  {
+    "id": 108,
+    "title": "Dependency Hell",
+    "category": "I",
+    "path": ".agents/skills/production-engineering/topics/108-dependency-hell.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "devops-engineer",
+      "platform-engineer"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "The accumulated failure modes of third-party dependencies: version conflicts, transitive breakage, unmaintained packages, supply-chain attacks, license incompatibility, and \"works in CI, fails in prod\" from environment drift."
+  },
+  {
+    "id": 109,
+    "title": "Production Incidents",
+    "category": "J",
+    "path": ".agents/skills/production-engineering/topics/109-production-incidents.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "engineering-manager",
+      "incident-commander",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "An unplanned degradation or outage of a production service requiring coordinated response; managed by severity, with roles (incident commander, comms, scribe) and a clock."
+  },
+  {
+    "id": 110,
+    "title": "On-Call",
+    "category": "J",
+    "path": ".agents/skills/production-engineering/topics/110-on-call.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "engineering-manager",
+      "incident-commander",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A rotation of engineers responsible and empowered to respond to production alerts, escalate, and deploy mitigations — with compensation, tooling, and a humane load limit."
+  },
+  {
+    "id": 111,
+    "title": "Postmortems",
+    "category": "J",
+    "path": ".agents/skills/production-engineering/topics/111-postmortems.md",
+    "difficulty": "intermediate",
+    "maturity": "stable",
+    "roles": [
+      "engineering-manager",
+      "incident-commander",
+      "sre"
+    ],
+    "primary_sources": [],
+    "reviewed_at": null,
+    "review_status": "needs-review",
+    "summary": "A blameless, written analysis after an incident — timeline, root cause(s) (5 Whys / fishbone), contributing factors, impact quantification, and owned action items — distributed so the org learns instead of repeating."
+  }
+]

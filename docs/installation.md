@@ -1,6 +1,11 @@
 # Installation
 
-Three supported install paths. Pick one — they are not alternatives to install all three, only to try the skill wherever you work it.
+Supported install paths. Pick one — they are not alternatives to install all
+three, only to try the skill wherever you work.
+
+> **Offline and agent-neutral:** after cloning, nothing here calls a network
+> service, installs a runtime, or requires an account. The knowledge is plain
+> Markdown; agent integrations are optional.
 
 ## Option A — OpenCode (recommended for this project)
 
@@ -57,6 +62,20 @@ git clone https://github.com/ghanendrasahu/production-engineering.git ~/source/p
 
 or symlink/copy `.agents/skills/production-engineering` into the agent's global skills directory.
 
+## Option D — Cursor, Cline, Windsurf, Copilot Chat, web chat
+
+These agents have no native skill discovery in the tested configuration. Use
+manual context injection:
+
+1. Open the relevant topic file under `.agents/skills/production-engineering/topics/`.
+2. Paste the topic (or the 2–4 topics you need) into project rules, a chat
+   attachment, or the prompt.
+3. Include the activation line: "Act as a principal production engineer. Use the
+   decision framework in the pasted skill. Classify findings CRITICAL/HIGH/MEDIUM
+   and state what to verify."
+4. Relative links will not resolve when a single file is pasted; the topic body
+   is self-contained, the Further reading list is optional.
+
 ## No-clone, read-only usage
 
 Every topic doc is also directly readable at:
@@ -66,3 +85,12 @@ https://github.com/ghanendrasahu/production-engineering/tree/main/.agents/skills
 ```
 
 Paste the specific topic into your agent context when you cannot install the skill — but prefer installing: the whole point is agent-driven retrieval.
+
+## What Installation Does Not Do
+
+- It does not modify your global agent configuration automatically.
+- It does not install packages for the core knowledge.
+- It does not require network access after the clone (example tests and the
+  external-link workflow are the only network-dependent paths).
+- It does not guarantee runtime discovery; verify with your agent's skill list
+  and the manual steps in [agent-test-results.md](agent-test-results.md).

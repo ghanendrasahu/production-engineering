@@ -58,9 +58,25 @@ def test_topics_directory_has_111_files():
 
 
 def test_docs_examples_scripts_present():
-    for rel in ["docs/topic-index.md", "docs/installation.md", "docs/faq.md"]:
-        assert (REPO / rel).exists()
+    for rel in [
+        "docs/topic-index.md",
+        "docs/topic-catalog.json",
+        "docs/topic-catalog.md",
+        "docs/role-bundles.md",
+        "docs/installation.md",
+        "docs/faq.md",
+        "docs/dependency-policy.md",
+        "audit/v2.0.0-audit.md",
+    ]:
+        assert (REPO / rel).exists(), f"missing {rel}"
     assert (REPO / "examples" / "fastapi" / "app.py").exists()
-    assert (REPO / "scripts" / "validate_skills.py").exists()
-    assert (REPO / "scripts" / "check_topic_coverage.py").exists()
-    assert (REPO / "scripts" / "generate_topic_index.py").exists()
+    for script in [
+        "validate_skills.py",
+        "check_topic_coverage.py",
+        "generate_topic_index.py",
+        "generate_topic_catalog.py",
+        "search_topics.py",
+        "agent_compatibility_check.py",
+        "check_external_links.py",
+    ]:
+        assert (REPO / "scripts" / script).exists(), f"missing script {script}"

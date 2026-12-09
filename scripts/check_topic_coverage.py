@@ -165,42 +165,47 @@ def category_of(n):
     return "J"
 
 
-problems = []
+def main() -> int:
+    problems = []
 
-files = list(TOPICS.glob("[0-9][0-9][0-9]-*.md"))
-nums = []
-titles = {}
-for f in files:
-    m = re.match(r"(\d{3})-([a-z0-9-]+)\.md", f.name)
-    if not m:
-        problems.append(f"bad filename: {f.name}")
-        continue
-    n = int(m.group(1))
-    nums.append(n)
-    text = f.read_text(encoding="utf-8")
-    tm = re.search(r"(?m)^title:\s*(.+)$", text)
-    titles[n] = tm.group(1).strip() if tm else None
+    files = list(TOPICS.glob("[0-9][0-9][0-9]-*.md"))
+    nums = []
+    titles = {}
+    for f in files:
+        m = re.match(r"(\d{3})-([a-z0-9-]+)\.md", f.name)
+        if not m:
+            problems.append(f"bad filename: {f.name}")
+            continue
+        n = int(m.group(1))
+        nums.append(n)
+        text = f.read_text(encoding="utf-8")
+        tm = re.search(r"(?m)^title:\s*(.+)$", text)
+        titles[n] = tm.group(1).strip() if tm else None
 
-missing = [n for n in range(1, 112) if n not in nums]
-duplicates = sorted({n for n in nums if nums.count(n) > 1})
-wrong = {n: t for n, t in titles.items() if t != CANONICAL.get(n)}
-cat_counts = {}
-for n in nums:
-    cat_counts[category_of(n)] = cat_counts.get(category_of(n), 0) + 1
+    missing = [n for n in range(1, 112) if n not in nums]
+    duplicates = sorted({n for n in nums if nums.count(n) > 1})
+    wrong = {n: t for n, t in titles.items() if t != CANONICAL.get(n)}
+    cat_counts = {}
+    for n in nums:
+        cat_counts[category_of(n)] = cat_counts.get(category_of(n), 0) + 1
 
-problems += [f"missing topic number(s): {missing}"] if missing else []
-problems += [f"duplicate topic number(s): {duplicates}"] if duplicates else []
-problems += [
-    f"title mismatch topic {n}: {t!r} != {CANONICAL[n]!r}" for n, t in wrong.items()
-]
-for cat, expected in CATEGORY_TOTALS.items():
-    got = cat_counts.get(cat, 0)
-    if got != expected:
-        problems.append(f"category {cat}: expected {expected} topics, found {got}")
-if len(files) != 111:
-    problems.append(f"expected 111 topic files, found {len(files)}")
+    problems += [f"missing topic number(s): {missing}"] if missing else []
+    problems += [f"duplicate topic number(s): {duplicates}"] if duplicates else []
+    problems += [
+        f"title mismatch topic {n}: {t!r} != {CANONICAL[n]!r}" for n, t in wrong.items()
+    ]
+    for cat, expected in CATEGORY_TOTALS.items():
+        got = cat_counts.get(cat, 0)
+        if got != expected:
+            problems.append(f"category {cat}: expected {expected} topics, found {got}")
+    if len(files) != 111:
+        problems.append(f"expected 111 topic files, found {len(files)}")
 
-print(f"topics checked: {len(files)} | problems: {len(problems)}")
-for p in problems:
-    print(" -", p)
-sys.exit(1 if problems else 0)
+    print(f"topics checked: {len(files)} | problems: {len(problems)}")
+    for p in problems:
+        print(" -", p)
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
