@@ -83,6 +83,13 @@ All checks must pass. CI runs the same on every PR.
 - CI must be green.
 - Squash merge preferred; commit messages use [Conventional Commits](https://www.conventionalcommits.org/) (`docs(retries): clarify jitter math`).
 
+## Releases
+
+Maintainers cut releases from `main` with an annotated SemVer tag. The full
+policy, checklist, artifact verification, and rollback procedure live in
+[docs/releasing.md](docs/releasing.md). Version-bearing files are checked for
+drift by `tests/test_release_metadata.py`; if you change one, update them all.
+
 ## Recognition
 
 Contributors are listed in [README.md](README.md#acknowledgements) and release notes. Solid, repeated, accurate contributions may earn maintainership — ask.
