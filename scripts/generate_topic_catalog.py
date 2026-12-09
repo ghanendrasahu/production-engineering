@@ -170,8 +170,8 @@ def render_markdown(catalog: list[dict]) -> str:
         "# Topic Catalog",
         "",
         "Machine-readable source: [`docs/topic-catalog.json`](topic-catalog.json). "
-        "Both files are generated from the topic frontmatter by "
-        "`scripts/generate_topic_catalog.py` and checked for drift in CI.",
+        + "Both files are generated from the topic frontmatter by "
+        + "`scripts/generate_topic_catalog.py` and checked for drift in CI.",
         "",
         "## Metadata policy",
         "",
