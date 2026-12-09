@@ -1,0 +1,37 @@
+# Label definitions (reference record; applied via GitHub UI or a label-sync action if configured)
+- name: bug
+  color: d73a4a
+  description: Wrong/outdated claim or broken behavior
+- name: documentation
+  color: 0075ca
+  description: Documentation, wording, or example prose
+- name: enhancement
+  color: a2eeef
+  description: New capability within the stable topic scope
+- name: proposal
+  color: 7057ff
+  description: New topic/example requiring discussion first
+- name: testing
+  color: fbca04
+  description: Tests, validators, or CI
+- name: compatibility
+  color: c5def5
+  description: Agent install, discovery, or runtime reports
+- name: security
+  color: b60205
+  description: Pointer to private reporting only; no exploitable detail in public
+- name: good first issue
+  color: 7057ff
+  description: Scoped starter work with explicit acceptance criteria
+- name: help wanted
+  color: 008672
+  description: Larger work where maintainer guidance is available
+- name: needs-review
+  color: fbca04
+  description: Awaiting human review
+- name: duplicate
+  color: cfd3d7
+  description: Duplicate of an existing issue or PR
+- name: wontfix
+  color: ffffff
+  description: Declined, with a documented reason
