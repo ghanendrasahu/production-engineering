@@ -1,0 +1,88 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build, attest, and publish release
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Validate the tagged tree
+        run: |
+          python scripts/check_topic_coverage.py
+          python scripts/validate_skills.py
+          python scripts/generate_topic_index.py --check
+          python scripts/generate_topic_catalog.py --check
+
+      - name: Build release bundle
+        run: |
+          mkdir -p dist
+          git archive \
+            --format=zip \
+            --prefix="production-engineering-${GITHUB_REF_NAME}/" \
+            --output="dist/production-engineering-${GITHUB_REF_NAME}.zip" \
+            HEAD
+          ls -lh dist/
+
+      - name: Generate SPDX SBOM
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: .
+          format: spdx-json
+          output-file: dist/sbom.spdx.json
+          artifact-name: release-sbom
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: Write checksums
+        run: |
+          cd dist
+          sha256sum production-engineering-*.zip sbom.spdx.json > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/production-engineering-*.zip
+            dist/sbom.spdx.json
+            dist/SHA256SUMS
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --verify-tag \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes
+
+      - name: Upload release assets as workflow artifact
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-bundle-${{ github.ref_name }}
+          path: dist/
+          if-no-files-found: warn
+          retention-days: 90

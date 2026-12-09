@@ -23,6 +23,11 @@ Thumbs.db
 dist/
 build/
 *.tmp
+reports/
+
+# Local example data
+*.db
+*.db-journal
 
 # Secrets — never commit these
 .env

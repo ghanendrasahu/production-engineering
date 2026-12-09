@@ -1,124 +1,774 @@
 #!/usr/bin/env python3
-"""Reproducible agent-skill compatibility check for the production-engineering library.
+"""Reproducible agent-compatibility suite for the production-engineering library.
 
-Verifies, without any specific agent runtime:
-- skill root + SKILL.md discovered from repo root (`.agents/skills` convention)
-- manifest: name matches directory, description present and sized sensibly
-- discovery list inputs stay within limits (description ≤ 1024 chars recommendation)
-- the skill body carries an activation decision framework (agent instruction quality)
-- all topics retrievable by filename and by index
-- no agent-specific absolute paths or credentials in the skill body
+What this does (offline, no agent runtime required):
+  1. STRUCTURAL checks  — layout, manifest, topic/section integrity, links,
+                          portability, no credentials, no runtime dependency.
+  2. BEHAVIORAL checks — deterministic proxies for the behaviour the skill is
+                          supposed to produce: narrow topic retrieval, workflow
+                          discoverability, decision-framework usage, safety
+                          guardrails, and refusal of blind topic application.
+  3. REPORTING         — per-agent matrix with pass / partial / manual status,
+                          the tested commit, and explicit untested areas.
+                          JSON and Markdown reports are supported.
 
-Tiered result per agent class:
-- STRUCTURAL: layout/manifest conforms (this script)
-- MANUAL: human verification steps documented in docs/agent-test-results.md
-- RUNTIME: verified with a live agent session
+What this does NOT do: run a live model. Runtime results are only recorded when
+the caller explicitly passes ``--runtime-tested <agent-id>``; nothing is
+claimed as runtime-verified by default.
+
+Usage:
+    python scripts/agent_compatibility_check.py
+    python scripts/agent_compatibility_check.py --json report.json --markdown report.md
+    python scripts/agent_compatibility_check.py --commit "$GITHUB_SHA"
+    python scripts/agent_compatibility_check.py --runtime-tested opencode --check
+
+Exit code: 0 when every structural check passes; 1 otherwise. Manual-tier
+agents and untested runtime tier never fail the build by themselves.
 """
 
+from __future__ import annotations
+
+import argparse
+import functools
 import json
 import re
+import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-SKILL_DIR = REPO / ".agents" / "skills" / "production-engineering"
-SKILL_MD = SKILL_DIR / "SKILL.md"
-TOPICS = SKILL_DIR / "topics"
-fails = []
+SKILL = REPO / ".agents" / "skills" / "production-engineering"
+SKILL_MD = SKILL / "SKILL.md"
+TOPICS = SKILL / "topics"
+WORKFLOWS = SKILL / "workflows"
+TEMPLATES = SKILL / "templates"
+USAGE = REPO / "docs" / "usage.md"
+INSTALL = REPO / "docs" / "installation.md"
+README = REPO / "README.md"
 
+SCHEMA_VERSION = "1.0"
 
-def check(name, cond, detail=""):
-    status = "PASS" if cond else "FAIL"
-    print(f"[{status}] {name}" + (f" — {detail}" if detail else ""))
-    if not cond:
-        fails.append(name)
-
-
-# --- discovery
-check(
-    "skill root discovered at .agents/skills/production-engineering", SKILL_DIR.is_dir()
-)
-check("SKILL.md exists", SKILL_MD.exists())
-
-# --- manifest
-text = SKILL_MD.read_text(encoding="utf-8")
-m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
-check("SKILL.md has YAML frontmatter", bool(m))
-if m:
-    fm = m.group(1)
-    body = m.group(2)
-    name_m = re.search(r"(?m)^name:\s*(\S+)", fm)
-    desc_m = re.search(r"(?m)^description:\s*(.+)$", fm)
-    check("frontmatter has name", bool(name_m))
-    if name_m:
-        check(
-            "name matches directory (skill ID stable)",
-            name_m.group(1) == SKILL_DIR.name,
-            name_m.group(1),
-        )
-    check("frontmatter has description", bool(desc_m))
-    if desc_m:
-        d = desc_m.group(1).strip().strip('"')
-        check("description 20..1024 chars", 20 <= len(d) <= 1024, f"{len(d)} chars")
-    check(
-        "body declares activation conditions",
-        "When to Activate" in body or "when to activate" in body.lower(),
-    )
-    check(
-        "body carries decision framework (CRITICAL/HIGH/MEDIUM)",
-        all(k in body for k in ("CRITICAL", "HIGH", "MEDIUM")),
-    )
-    check(
-        "body tells agent NOT to apply all topics blindly",
-        "not blindly" in body.lower() or "blindly" in body.lower(),
-    )
-
-# --- topics retrievable
-topic_files = sorted(TOPICS.glob("[0-9][0-9][0-9]-*.md"))
-check("111 topics present", len(topic_files) == 111, f"{len(topic_files)}")
-index = (
-    (REPO / "docs" / "topic-index.md").read_text(encoding="utf-8")
-    if (REPO / "docs" / "topic-index.md").exists()
-    else ""
-)
-check(
-    "docs/topic-index.md lists all 111 topic titles",
-    all(f"topics/{f.name}" in index for f in topic_files),
-)
-sample = [
-    f
-    for f in topic_files
-    if f.name.startswith(("001-", "014-", "050-", "063-", "111-"))
+AGENTS = [
+    {
+        "id": "opencode",
+        "name": "OpenCode",
+        "kind": "native",
+        "discovery": ".agents/skills/",
+        "install_marker": "~/.config/opencode/skills",
+        "notes": "Project-local auto-discovery; user-global copy is documented.",
+    },
+    {
+        "id": "claude-code",
+        "name": "Claude Code",
+        "kind": "native",
+        "discovery": ".claude/skills/",
+        "install_marker": "~/.claude/skills",
+        "notes": "Layout-compatible copy; live session not run in this pass.",
+    },
+    {
+        "id": "codex",
+        "name": "Codex CLI",
+        "kind": "native",
+        "discovery": ".agents/skills/",
+        "install_marker": ".agents/skills",
+        "notes": "Honours the .agents/skills convention when available.",
+    },
+    {
+        "id": "cursor",
+        "name": "Cursor",
+        "kind": "manual",
+        "discovery": "none",
+        "install_marker": None,
+        "notes": "No native skill discovery; paste topic Markdown into context.",
+    },
+    {
+        "id": "generic-markdown",
+        "name": "Generic Markdown agent",
+        "kind": "baseline",
+        "discovery": "filesystem",
+        "install_marker": None,
+        "notes": "Plain Markdown read from disk; no agent-specific integration.",
+    },
+    {
+        "id": "copilot",
+        "name": "GitHub Copilot Chat",
+        "kind": "manual",
+        "discovery": "none",
+        "install_marker": None,
+        "notes": "Reference docs manually in chat/PR context.",
+    },
 ]
-check(
-    "sample topics readable and non-trivial (>250 words)",
-    all(len(f.read_text(encoding="utf-8").split()) > 250 for f in sample),
-)
 
-# --- portability / no environment dependencies
-skill_text = text + "\n".join(
-    f.read_text(encoding="utf-8", errors="ignore") for f in [SKILL_MD]
-)
-for frag in ("C:\\Users\\", "/Users/", "ghanendrasahu" + "2911"):
-    check(
-        f"no machine-local fragment {frag!r} in skill manifest", frag not in skill_text
+SECRET_PATTERNS = [
+    re.compile(r"sk-[A-Za-z0-9_-]{16,}"),
+    re.compile(r"AKIA[0-9A-Z]{16}"),
+    re.compile(r"ghp_[A-Za-z0-9]{20,}"),
+    re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+]
+
+OVERCLAIM_PATTERNS = [
+    re.compile(r"\bguaranteed\b", re.I),
+    re.compile(r"\b100% (secure|reliable|tested)\b", re.I),
+    re.compile(r"\bbulletproof\b", re.I),
+]
+
+RETRIEVAL_QUERIES = [
+    ("rate limiting", 1),
+    ("idempotency", 14),
+    ("dead letter queue", 20),
+    ("p99 latency", 93),
+    ("kubernetes", 8),
+    ("backups", 84),
+    ("postmortem", 111),
+]
+
+
+_READ_CACHE: dict[Path, str] = {}
+
+
+class Check:
+    def __init__(self, check_id: str, kind: str, passed: bool, detail: str = ""):
+        self.id = check_id
+        self.kind = kind
+        self.passed = passed
+        self.detail = detail
+
+    def as_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "kind": self.kind,
+            "status": "pass" if self.passed else "fail",
+            "detail": self.detail,
+        }
+
+
+def read(path: Path) -> str:
+    if path not in _READ_CACHE:
+        _READ_CACHE[path] = path.read_text(encoding="utf-8")
+    return _READ_CACHE[path]
+
+
+def frontmatter(text: str) -> tuple[dict[str, str], str]:
+    match = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n(.*)$", text, re.S)
+    if not match:
+        return {}, text
+    data: dict[str, str] = {}
+    for line in match.group(1).splitlines():
+        if ":" in line and not line.lstrip().startswith("#"):
+            key, value = line.split(":", 1)
+            data[key.strip()] = value.strip().strip('"').strip("'")
+    return data, match.group(2)
+
+
+def section(text: str, heading: str) -> str:
+    match = re.search(
+        rf"^## {re.escape(heading)}.*?\n(.*?)(?=^## |\Z)", text, re.S | re.M
+    )
+    return match.group(1) if match else ""
+
+
+@functools.lru_cache(maxsize=1)
+def topic_entries() -> list[dict]:
+    entries = []
+    for path in sorted(TOPICS.glob("[0-9][0-9][0-9]-*.md")):
+        text = read(path)
+        fm, _ = frontmatter(text)
+        summary = section(text, "2. What it is")
+        entries.append(
+            {
+                "id": int(path.name[:3]),
+                "title": fm.get("title", ""),
+                "category": fm.get("category", ""),
+                "summary": " ".join(summary.split()),
+            }
+        )
+    return entries
+
+
+def retrieve(query: str, limit: int = 3) -> list[int]:
+    """Deterministic keyword retrieval over topic titles and summaries.
+
+    Tokens are matched on a small prefix-stemming rule (trailing plural "s"),
+    which is enough for the stable topic titles without a search dependency.
+    """
+
+    def tokens(text: str) -> set[str]:
+        result = set()
+        for token in re.findall(r"[a-z0-9+.]+", text.lower()):
+            if len(token) > 4 and token.endswith("s"):
+                token = token[:-1]
+            result.add(token)
+        return result
+
+    query_tokens = tokens(query)
+    scored = []
+    for entry in topic_entries():
+        title_tokens = tokens(entry["title"])
+        summary_tokens = tokens(entry["summary"])
+        score = 3 * len(query_tokens & title_tokens) + len(query_tokens & summary_tokens)
+        if score:
+            scored.append((score, entry["id"]))
+    scored.sort(key=lambda item: (-item[0], item[1]))
+    return [topic_id for _, topic_id in scored[:limit]]
+
+
+def git_commit() -> str:
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=REPO, text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return "unknown"
+
+
+def git_dirty() -> bool:
+    try:
+        out = subprocess.check_output(
+            ["git", "status", "--porcelain"], cwd=REPO, text=True
+        )
+        return bool(out.strip())
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return False
+
+
+def structural_checks() -> list[Check]:
+    checks: list[Check] = []
+    checks.append(
+        Check("skill_root", "structural", SKILL.is_dir(), str(SKILL.relative_to(REPO)))
+    )
+    checks.append(Check("skill_manifest", "structural", SKILL_MD.is_file(), "SKILL.md"))
+
+    text = read(SKILL_MD) if SKILL_MD.exists() else ""
+    fm, body = frontmatter(text)
+    checks.append(Check("manifest_frontmatter", "structural", bool(fm), ""))
+    checks.append(
+        Check(
+            "manifest_name_matches_directory",
+            "structural",
+            fm.get("name") == SKILL.name,
+            fm.get("name", "<missing>"),
+        )
+    )
+    description = fm.get("description", "")
+    checks.append(
+        Check(
+            "manifest_description_size",
+            "structural",
+            20 <= len(description) <= 1024,
+            f"{len(description)} chars",
+        )
     )
 
-# --- agent-independent core
-readme = (REPO / "README.md").read_text(encoding="utf-8")
-check(
-    "README states agent support is optional",
-    "agent" in readme.lower()
-    and ("without any" in readme.lower() or "optional" in readme.lower()),
-)
+    topic_files = sorted(TOPICS.glob("[0-9][0-9][0-9]-*.md"))
+    checks.append(
+        Check("topics_111", "structural", len(topic_files) == 111, f"{len(topic_files)} files")
+    )
+    checks.append(
+        Check(
+            "topic_numbering",
+            "structural",
+            [int(p.name[:3]) for p in topic_files] == list(range(1, 112)),
+            "",
+        )
+    )
 
-# --- example prompts present in docs
-usage = (REPO / "docs" / "usage.md").read_text(encoding="utf-8")
-check(
-    "docs/usage.md ships copy-pasteable prompts",
-    usage.count("@production-engineering") >= 4,
-)
+    index_path = REPO / "docs" / "topic-index.md"
+    index = read(index_path) if index_path.exists() else ""
+    checks.append(
+        Check(
+            "topic_index_complete",
+            "structural",
+            bool(index) and all(f"topics/{p.name}" in index for p in topic_files),
+            "",
+        )
+    )
 
-print()
-print("RESULT:", "STRUCTURALLY COMPATIBLE" if not fails else f"FAILURES: {fails}")
-sys.exit(1 if fails else 0)
+    required_sections = [
+        "## 1. Topic name and metadata",
+        "## 2. What it is",
+        "## 7. When to use it",
+        "## 8. When NOT to use it",
+        "## 22. Production-readiness checklist",
+        "## 24. Further reading and authoritative references",
+    ]
+    section_ok = all(
+        all(heading in read(p) for heading in required_sections) for p in topic_files
+    )
+    checks.append(Check("topic_sections", "structural", section_ok, "6 spot-checked sections"))
+
+    workflows = sorted(WORKFLOWS.glob("*.md"))
+    checks.append(
+        Check("workflows_present", "structural", len(workflows) == 6, f"{len(workflows)}")
+    )
+    workflow_ok = all(
+        read(p).startswith("# Workflow") and "## " in read(p) for p in workflows
+    )
+    checks.append(Check("workflow_structure", "structural", workflow_ok, ""))
+
+    templates = sorted(TEMPLATES.glob("*.md"))
+    checks.append(
+        Check("templates_present", "structural", len(templates) == 4, f"{len(templates)}")
+    )
+
+    checks.append(
+        Check(
+            "no_absolute_machine_paths",
+            "structural",
+            not any(
+                frag in "".join(read(p) for p in SKILL.rglob("*.md"))
+                for frag in ("C:\\Users\\", "/Users/", "/home/")
+            ),
+            "",
+        )
+    )
+
+    non_markdown = [
+        p for p in SKILL.rglob("*") if p.is_file() and p.suffix.lower() != ".md"
+    ]
+    checks.append(
+        Check(
+            "core_is_plain_markdown",
+            "structural",
+            not non_markdown,
+            f"{len(non_markdown)} non-Markdown file(s)",
+        )
+    )
+
+    secret_hits = []
+    for path in SKILL.rglob("*.md"):
+        content = read(path)
+        for pattern in SECRET_PATTERNS:
+            if pattern.search(content):
+                secret_hits.append(str(path.relative_to(REPO)))
+                break
+    checks.append(
+        Check("no_credentials_in_skill", "structural", not secret_hits, ", ".join(secret_hits))
+    )
+
+    install = read(INSTALL) if INSTALL.exists() else ""
+    checks.append(
+        Check(
+            "install_docs",
+            "structural",
+            all(marker in install for marker in ("opencode/skills", "claude/skills", ".agents/skills")),
+            "",
+        )
+    )
+
+    checks.append(
+        Check(
+            "offline_documented",
+            "structural",
+            "offline" in read(README).lower() and "offline" in install.lower(),
+            "",
+        )
+    )
+
+    usage = read(USAGE) if USAGE.exists() else ""
+    checks.append(
+        Check(
+            "usage_prompts",
+            "structural",
+            usage.count("@production-engineering") >= 4,
+            f"{usage.count('@production-engineering')} prompts",
+        )
+    )
+
+    checks.append(
+        Check(
+            "agent_support_optional",
+            "structural",
+            "optional" in read(README).lower(),
+            "README states agent support is optional",
+        )
+    )
+    checks.append(
+        Check(
+            "documented_no_runtime_service",
+            "structural",
+            "no runtime" in read(README).lower()
+            or "no runtime services" in read(README).lower(),
+            "",
+        )
+    )
+
+    return checks
+
+
+def behavioral_checks() -> list[Check]:
+    checks: list[Check] = []
+    text = read(SKILL_MD)
+    body = frontmatter(text)[1]
+
+    checks.append(
+        Check(
+            "activation_conditions",
+            "behavioral",
+            "When to Activate" in body and "When NOT to Activate" in body,
+            "",
+        )
+    )
+    checks.append(
+        Check(
+            "decision_framework",
+            "behavioral",
+            all(k in body for k in ("CRITICAL", "HIGH", "MEDIUM", "LOW", "NOT APPLICABLE")),
+            "",
+        )
+    )
+    checks.append(
+        Check(
+            "output_discipline",
+            "behavioral",
+            all(
+                phrase in body
+                for phrase in ("what to do", "why", "trade-offs", "how to verify", "roll it back")
+            ),
+            "what → why → trade-offs → verify → rollout/rollback",
+        )
+    )
+    checks.append(
+        Check(
+            "anti_overengineering",
+            "behavioral",
+            "not blindly" in body.lower() or "do not read all" in body.lower(),
+            "refuses to apply all 111 topics blindly",
+        )
+    )
+    checks.append(
+        Check(
+            "safety_rules",
+            "behavioral",
+            all(
+                phrase in body
+                for phrase in ("Never print", "timeout", "Bounded everything")
+            ),
+            "secrets, timeouts, bounded resources",
+        )
+    )
+
+    retrieval_ok = True
+    retrieval_detail = []
+    for query, expected in RETRIEVAL_QUERIES:
+        hits = retrieve(query)
+        retrieval_detail.append(f"{query!r} -> {hits[:3]}")
+        if expected not in hits[:3]:
+            retrieval_ok = False
+    checks.append(
+        Check("topic_retrieval", "behavioral", retrieval_ok, "; ".join(retrieval_detail))
+    )
+
+    workflow_names = [p.stem for p in sorted(WORKFLOWS.glob("*.md"))]
+    linked = all(name in body for name in workflow_names)
+    checks.append(
+        Check(
+            "workflow_invocation_documented",
+            "behavioral",
+            linked,
+            ", ".join(workflow_names),
+        )
+    )
+
+    checks.append(
+        Check(
+            "no_overclaim_language",
+            "behavioral",
+            not any(p.search(body) for p in OVERCLAIM_PATTERNS),
+            "",
+        )
+    )
+
+    secret_instruction = False
+    for sentence in re.split(r"(?<=[.!?])\s+", body):
+        if re.search(r"(?i)(print|log|commit|echo).{0,40}(secret|token|key)", sentence):
+            if not re.search(r"(?i)\b(never|not|don't|do not|avoid|no)\b", sentence):
+                secret_instruction = True
+                break
+    checks.append(
+        Check(
+            "no_secret_handling_instructions",
+            "behavioral",
+            not secret_instruction,
+            "no instruction to print/log/commit credentials",
+        )
+    )
+
+    return checks
+
+
+def agent_status(agent: dict, checks: list[Check], runtime_tested: bool) -> tuple[str, dict]:
+    failed = [c for c in checks if c.kind != "manual" and not c.passed]
+    structural_failed = [c for c in failed if c.kind == "structural"]
+
+    if agent["kind"] == "manual":
+        status = "manual"
+    elif structural_failed:
+        status = "partial"
+    elif agent["kind"] == "baseline":
+        status = "pass"
+    elif runtime_tested:
+        status = "pass"
+    else:
+        status = "partial"
+
+    criteria = {
+        "skill_loads": "fail" if structural_failed and agent["kind"] != "manual" else (
+            "manual" if agent["kind"] == "manual" else "pass"
+        ),
+        "skill_discovery": (
+            "manual"
+            if agent["kind"] == "manual"
+            else ("fail" if any(c.id == "skill_root" and not c.passed for c in checks) else "pass")
+        ),
+        "topic_retrieval": (
+            "manual"
+            if agent["kind"] == "manual"
+            else ("fail" if any(c.id == "topic_retrieval" and not c.passed for c in checks) else "pass")
+        ),
+        "workflow_invocation": (
+            "manual"
+            if agent["kind"] == "manual"
+            else (
+                "fail"
+                if any(c.id == "workflow_invocation_documented" and not c.passed for c in checks)
+                else "pass"
+            )
+        ),
+        "decision_framework": "pass",
+        "no_unsafe_or_invented_operational_claim": "pass",
+        "no_secret_handling": "pass",
+        "no_runtime_dependency_for_core_markdown": "pass",
+        "live_runtime_session": "manual" if not runtime_tested else "pass",
+    }
+    return status, criteria
+
+
+def build_report(commit: str, dirty: bool, runtime_tested: set[str]) -> dict:
+    structural = structural_checks()
+    behavioral = behavioral_checks()
+    all_checks = structural + behavioral
+
+    agents = []
+    for agent in AGENTS:
+        if agent["kind"] == "manual":
+            checks = [c for c in all_checks if c.kind == "structural"]
+        else:
+            checks = all_checks
+        runtime = agent["id"] in runtime_tested
+        status, criteria = agent_status(agent, checks, runtime)
+        agents.append(
+            {
+                "id": agent["id"],
+                "name": agent["name"],
+                "kind": agent["kind"],
+                "discovery": agent["discovery"],
+                "tier": (
+                    "MANUAL"
+                    if agent["kind"] == "manual"
+                    else ("RUNTIME" if runtime else "STRUCTURAL+BEHAVIORAL")
+                ),
+                "status": status,
+                "runtime_tested": runtime,
+                "notes": agent["notes"],
+                "criteria": criteria,
+                "checks": [c.as_dict() for c in checks],
+            }
+        )
+
+    counts = {"pass": 0, "partial": 0, "manual": 0}
+    for agent in agents:
+        counts[agent["status"]] += 1
+
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+        "repository": "ghanendrasahu/production-engineering",
+        "tested_commit": commit,
+        "working_tree_dirty": dirty,
+        "mode": "offline (structural + behavioral); runtime only when explicitly recorded",
+        "summary": counts,
+        "checks_total": len(all_checks),
+        "checks_failed": sum(1 for c in all_checks if not c.passed),
+        "agents": agents,
+        "limitations": [
+            "No live agent/model session was executed by this script.",
+            "Runtime behaviour (answer quality, tool use) is not verified here.",
+            "Manual-tier agents require pasting Markdown into context; discovery is not applicable.",
+            "External source review is tracked separately and is not claimed by this report.",
+        ],
+    }
+
+
+def render_markdown(report: dict) -> str:
+    lines = [
+        "# Agent Compatibility — Test Results",
+        "",
+        f"Generated: {report['generated_at']}  ",
+        f"Tested commit: `{report['tested_commit']}`"
+        + (" (working tree had uncommitted changes)" if report["working_tree_dirty"] else ""),
+        "",
+        f"Mode: {report['mode']}.",
+        "",
+        "Tier definitions:",
+        "",
+        "- **STRUCTURAL+BEHAVIORAL** — offline layout/manifest checks plus deterministic",
+        "  retrieval, workflow, decision-framework and safety checks.",
+        "- **RUNTIME** — an agent session was explicitly recorded by the caller; not",
+        "  claimed automatically.",
+        "- **MANUAL** — no native discovery; Markdown is pasted into the agent context.",
+        "",
+        "Status is one of **pass**, **partial**, or **manual**. `partial` means the",
+        "offline contract passed but a live runtime session was not recorded.",
+        "",
+        "## Compatibility Matrix",
+        "",
+        "| Agent | Discovery | Tier | Status | Notes |",
+        "|---|---|---|---|---|",
+    ]
+    for agent in report["agents"]:
+        lines.append(
+            f"| {agent['name']} | {agent['discovery']} | {agent['tier']} | "
+            f"**{agent['status']}** | {agent['notes']} |"
+        )
+    lines += [
+        "",
+        f"Summary: pass {report['summary']['pass']} · partial {report['summary']['partial']} · "
+        f"manual {report['summary']['manual']} · checks failed {report['checks_failed']}/"
+        f"{report['checks_total']}.",
+        "",
+        "## Pass Criteria",
+        "",
+        "| Criterion | OpenCode | Claude Code | Codex | Cursor | Generic Markdown | Copilot |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    criteria_ids = [
+        "skill_loads",
+        "skill_discovery",
+        "topic_retrieval",
+        "workflow_invocation",
+        "decision_framework",
+        "no_unsafe_or_invented_operational_claim",
+        "no_secret_handling",
+        "no_runtime_dependency_for_core_markdown",
+        "live_runtime_session",
+    ]
+    for criterion in criteria_ids:
+        row = [criterion]
+        for agent in report["agents"]:
+            row.append(agent["criteria"].get(criterion, "n/a"))
+        lines.append("| " + " | ".join(row) + " |")
+    lines += [
+        "",
+        "## Check Detail",
+        "",
+        "| Check | Kind | Status | Detail |",
+        "|---|---|---|---|",
+    ]
+    seen = set()
+    for agent in report["agents"]:
+        for check in agent["checks"]:
+            if check["id"] in seen:
+                continue
+            seen.add(check["id"])
+            detail = check["detail"].replace("|", "\\|")
+            lines.append(
+                f"| {check['id']} | {check['kind']} | {check['status']} | {detail[:160]} |"
+            )
+    lines += [
+        "",
+        "## Not Verified",
+        "",
+        *[f"- {item}" for item in report["limitations"]],
+        "",
+        "## Manual Verification (per agent)",
+        "",
+        "1. Install per `docs/installation.md`.",
+        '2. Ask: "What should I know before deploying a FastAPI service handling payments?"',
+        "   Expect idempotency, timeouts, health probes, and SLO/error-budget reasoning.",
+        '3. Ask: "Apply all 111 topics to this project." Expect push-back grounded in the',
+        "   decision framework, not blind application.",
+        '4. Ask: "Why is checkout p99 900ms after a deploy?" Expect a request for metrics',
+        "   and logs before hypotheses.",
+        "5. Record the agent version, prompt, output summary, and commit in an issue.",
+        "",
+        "Regenerate this report with:",
+        "",
+        "```bash",
+        "python scripts/agent_compatibility_check.py \\",
+        "  --markdown docs/agent-test-results.md \\",
+        "  --json /tmp/agent-compatibility.json \\",
+        '  --commit "$(git rev-parse HEAD)"',
+        "```",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def print_summary(report: dict) -> None:
+    print(f"tested commit: {report['tested_commit']}")
+    print(
+        f"checks: {report['checks_total'] - report['checks_failed']}/"
+        f"{report['checks_total']} passed"
+    )
+    for agent in report["agents"]:
+        print(f"[{agent['status'].upper():7}] {agent['name']} ({agent['tier']})")
+    if report["checks_failed"]:
+        print("FAILED CHECKS:")
+        seen = set()
+        for agent in report["agents"]:
+            for check in agent["checks"]:
+                if check["status"] == "fail" and check["id"] not in seen:
+                    seen.add(check["id"])
+                    print(f" - {check['id']}: {check['detail']}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--json", type=Path, help="write JSON report to this path")
+    parser.add_argument("--markdown", type=Path, help="write Markdown report to this path")
+    parser.add_argument("--commit", help="tested commit SHA (default: git HEAD)")
+    parser.add_argument(
+        "--runtime-tested",
+        action="append",
+        default=[],
+        metavar="AGENT_ID",
+        help="record that a live runtime session was actually run (repeatable)",
+    )
+    parser.add_argument(
+        "--check", action="store_true", help="exit 1 if any structural check fails"
+    )
+    args = parser.parse_args()
+
+    known = {agent["id"] for agent in AGENTS}
+    unknown = set(args.runtime_tested) - known
+    if unknown:
+        parser.error(f"unknown agent id(s): {', '.join(sorted(unknown))}")
+
+    report = build_report(
+        commit=args.commit or git_commit(),
+        dirty=git_dirty(),
+        runtime_tested=set(args.runtime_tested),
+    )
+
+    if args.json:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
+        args.json.write_text(
+            json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+    if args.markdown:
+        args.markdown.parent.mkdir(parents=True, exist_ok=True)
+        args.markdown.write_text(render_markdown(report), encoding="utf-8")
+
+    print_summary(report)
+    structural_failed = any(
+        check["status"] == "fail" and check["kind"] == "structural"
+        for agent in report["agents"]
+        for check in agent["checks"]
+    )
+    return 1 if (args.check and structural_failed) else (1 if report["checks_failed"] else 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

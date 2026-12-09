@@ -2,228 +2,151 @@
 
 # Production Engineering Skills
 
-**Production-grade engineering knowledge for AI coding agents.**
+**v2.0.0 hardening — 111 stable topics, a machine-readable catalog, and agent-neutral validation.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/ghanendrasahu/production-engineering)](https://github.com/ghanendrasahu/production-engineering/stargazers)
-[![GitHub issues](https://img.shields.io/github/issues/ghanendrasahu/production-engineering)](https://github.com/ghanendrasahu/production-engineering/issues)
-[![GitHub pull requests](https://img.shields.io/github/issues-pr/ghanendrasahu/production-engineering)](https://github.com/ghanendrasahu/production-engineering/pulls)
+[![Validate](https://github.com/ghanendrasahu/production-engineering/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/ghanendrasahu/production-engineering/actions/workflows/validate.yml)
+[![CodeQL](https://github.com/ghanendrasahu/production-engineering/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/ghanendrasahu/production-engineering/actions/workflows/codeql.yml)
 [![Latest release](https://img.shields.io/github/v/release/ghanendrasahu/production-engineering)](https://github.com/ghanendrasahu/production-engineering/releases)
-[![Contributors](https://img.shields.io/github/contributors/ghanendrasahu/production-engineering)](https://github.com/ghanendrasahu/production-engineering/graphs/contributors)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Issues](https://img.shields.io/github/issues/ghanendrasahu/production-engineering)](https://github.com/ghanendrasahu/production-engineering/issues)
 
-An open-source production engineering knowledge base and reusable agent skill — **111 deep topics** — covering backend systems, reliability, infrastructure, distributed systems and AI engineering. Built for developers and AI coding agents alike.
+An open-source production engineering knowledge base and reusable agent skill:
+**111 deep topics** covering backend systems, distributed systems, databases,
+deployment, security, reliability, performance, networking, infrastructure, and
+incident management.
 
-[**Browse the 111 topics**](#the-111-topics) · [Install](#installation) · [Usage](docs/usage.md) · [Supported agents](docs/supported-agents.md)
+[Browse the catalog](docs/topic-catalog.md) · [Role bundles](docs/role-bundles.md) ·
+[Install](#installation) · [Usage](docs/usage.md) · [Supported agents](docs/supported-agents.md)
 
 </div>
 
 ---
 
+> **Release status:** the v2.0.0 hardening work described here is on the
+> `feat/v2.0.0-hardening` branch. **v1.2.0 is the latest tagged release.** No
+> v2.0.0 tag is claimed until the release workflow produces one.
+
 ## Why This Exists
 
-AI coding agents write code faster than ever. What they still miss is **engineering judgment**:
-what to measure before optimizing, what fails at 3 AM, what "works on my machine" hides, and which
-architecture is the simplest one that actually meets the requirements.
+AI coding agents write code faster than ever. What they still miss is
+**engineering judgment**: what to measure before optimizing, what fails at 3 AM,
+what "works on my machine" hides, and which architecture is the simplest one
+that meets the requirements.
 
-Production Engineering Skills packages senior-staff-level reasoning — the patterns, failure modes,
-trade-offs, and checklists behind real production systems — into **agent-native documents** that get
-retrieved on demand. No fluff, no definition dumps: every topic tells an agent *when* to apply a
-pattern, *when not to*, and *how to verify it worked*.
+This repository packages senior-staff-level reasoning — patterns, failure modes,
+trade-offs, and checklists — into **agent-neutral Markdown** that is retrieved on
+demand. Every topic says *when* to apply a pattern, *when not to*, and *how to
+verify it worked*.
 
-## Use Without an AI Agent
+## Offline and Agent-Neutral
 
-The core knowledge in this repository is **plain Markdown** and is fully useful without any coding agent: read the topic docs like a reference manual, grep them in an editor, or print them for onboarding. Agent support (OpenCode, Claude Code, Codex, Cursor via context) is strictly **optional** — the repository works offline, has no runtime services, stores no accounts, and depends on nothing on the original author's machine beyond public GitHub.
+The core knowledge is plain Markdown. It works with **no agent at all**:
+
+- **No runtime service.** No server, database, account, or telemetry.
+- **No build step.** Read, grep, or print the files.
+- **No agent required.** Agent integrations are optional conveniences.
+- **No network at read time.** Clone once; use offline thereafter.
+
+```bash
+git clone https://github.com/ghanendrasahu/production-engineering.git
+cd production-engineering
+ls .agents/skills/production-engineering/topics | head
+```
+
+Agent support (OpenCode, Claude Code, Codex, Cursor via context) is strictly
+optional. See [docs/supported-agents.md](docs/supported-agents.md) for exactly
+what has and has not been verified.
 
 ## What's Inside
 
-| Guarantee | Detail |
+| Surface | Detail |
 |---|---|
-| 111 topics, numbered 1–111 | Original scope preserved — no omissions, no renames |
-| 24-section deep documents | Mechanism → implementation → failure modes → testing → checklists |
-| Agent-first format | OpenCode-compatible `.agents/skills/` discovery + portable Markdown |
-| Real-world focused | FastAPI, Python, PostgreSQL, Redis, Kafka/RabbitMQ, Kubernetes, Terraform, LLM/RAG systems |
-| Validated in CI | Numbering, structure, links, frontmatter — checked on every push |
-| Community-governed | MIT, Contributor Covenant, security policy, roadmap |
+| 111 topics, IDs 1–111 | Stable numbering and slugs; no renames or renumbering |
+| 24-section topic docs | Mechanism → implementation → failure modes → testing → checklist |
+| Machine-readable catalog | [`docs/topic-catalog.json`](docs/topic-catalog.json) + human view |
+| 15 deep references | Architecture, backend, distributed systems, security, reliability, and more |
+| 6 workflows | New service, readiness, performance, incident, security, architecture review |
+| 4 templates | ADR, design doc, incident report, readiness checklist |
+| Optional examples | FastAPI, RabbitMQ workers, AI agent orchestrator, database resilience |
+| CI + security | Structure, catalog drift, agent suite, tests, CodeQL, SBOM, release provenance |
 
-## The 111 Topics (index)
+## Topic Catalog and Search
 
-Compact map; full documents with paths in [docs/topic-index.md](docs/topic-index.md).
+The catalog records the stable ID, title, category, path, difficulty, maturity,
+roles, review status, and summary for every topic. Metadata is deliberately
+conservative:
 
-All 111 topics, numbered 1–111, grouped by category. Topic IDs are stable forever — docs are never renumbered.
+- `difficulty: intermediate`, `maturity: stable` — baseline assessment, not a review claim
+- `review_status: needs-review`, `reviewed_at: null` — no per-topic review recorded
+- `primary_sources: []` — empty until sources are independently verified
 
-| # | Topic (path) | Category |
-|---|---|---|
-| 1 | [Rate Limiting](.agents/skills/production-engineering/topics/001-rate-limiting.md) | A |
-| 2 | [Caching](.agents/skills/production-engineering/topics/002-caching.md) | A |
-| 3 | [Load Balancing](.agents/skills/production-engineering/topics/003-load-balancing.md) | A |
-| 4 | [Reverse Proxies](.agents/skills/production-engineering/topics/004-reverse-proxies.md) | A |
-| 5 | [API Gateways](.agents/skills/production-engineering/topics/005-api-gateways.md) | A |
-| 6 | [CI/CD](.agents/skills/production-engineering/topics/006-ci-cd.md) | A |
-| 7 | [Docker](.agents/skills/production-engineering/topics/007-docker.md) | A |
-| 8 | [Kubernetes](.agents/skills/production-engineering/topics/008-kubernetes.md) | A |
-| 9 | [Service Discovery](.agents/skills/production-engineering/topics/009-service-discovery.md) | A |
-| 10 | [Circuit Breakers](.agents/skills/production-engineering/topics/010-circuit-breakers.md) | A |
-| 11 | [Timeouts](.agents/skills/production-engineering/topics/011-timeouts.md) | A |
-| 12 | [Retries](.agents/skills/production-engineering/topics/012-retries.md) | A |
-| 13 | [Exponential Backoff](.agents/skills/production-engineering/topics/013-exponential-backoff.md) | A |
-| 14 | [Idempotency](.agents/skills/production-engineering/topics/014-idempotency.md) | A |
-| 15 | [Message Queues](.agents/skills/production-engineering/topics/015-message-queues.md) | A |
-| 16 | [Pub/Sub](.agents/skills/production-engineering/topics/016-pub-sub.md) | A |
-| 17 | [Event-Driven Architecture](.agents/skills/production-engineering/topics/017-event-driven-architecture.md) | A |
-| 18 | [Distributed Transactions](.agents/skills/production-engineering/topics/018-distributed-transactions.md) | A |
-| 19 | [Saga Pattern](.agents/skills/production-engineering/topics/019-saga-pattern.md) | A |
-| 20 | [Dead Letter Queues](.agents/skills/production-engineering/topics/020-dead-letter-queues.md) | A |
-| 21 | [Cron Jobs](.agents/skills/production-engineering/topics/021-cron-jobs.md) | A |
-| 22 | [WebSockets](.agents/skills/production-engineering/topics/022-websockets.md) | A |
-| 23 | [Long Polling](.agents/skills/production-engineering/topics/023-long-polling.md) | A |
-| 24 | [Server-Sent Events](.agents/skills/production-engineering/topics/024-server-sent-events.md) | A |
-| 25 | [Database Indexing](.agents/skills/production-engineering/topics/025-database-indexing.md) | B |
-| 26 | [Query Optimization](.agents/skills/production-engineering/topics/026-query-optimization.md) | B |
-| 27 | [N+1 Queries](.agents/skills/production-engineering/topics/027-n-plus-1-queries.md) | B |
-| 28 | [Connection Pooling](.agents/skills/production-engineering/topics/028-connection-pooling.md) | B |
-| 29 | [Read Replicas](.agents/skills/production-engineering/topics/029-read-replicas.md) | B |
-| 30 | [Sharding](.agents/skills/production-engineering/topics/030-sharding.md) | B |
-| 31 | [Partitioning](.agents/skills/production-engineering/topics/031-partitioning.md) | B |
-| 32 | [Replication](.agents/skills/production-engineering/topics/032-replication.md) | B |
-| 33 | [Leader Election](.agents/skills/production-engineering/topics/033-leader-election.md) | B |
-| 34 | [CAP Theorem](.agents/skills/production-engineering/topics/034-cap-theorem.md) | B |
-| 35 | [Eventual Consistency](.agents/skills/production-engineering/topics/035-eventual-consistency.md) | B |
-| 36 | [Optimistic Locking](.agents/skills/production-engineering/topics/036-optimistic-locking.md) | B |
-| 37 | [Pessimistic Locking](.agents/skills/production-engineering/topics/037-pessimistic-locking.md) | B |
-| 38 | [Distributed Locks](.agents/skills/production-engineering/topics/038-distributed-locks.md) | B |
-| 39 | [Race Conditions](.agents/skills/production-engineering/topics/039-race-conditions.md) | B |
-| 40 | [Deadlocks](.agents/skills/production-engineering/topics/040-deadlocks.md) | B |
-| 41 | [Memory Leaks](.agents/skills/production-engineering/topics/041-memory-leaks.md) | B |
-| 42 | [Garbage Collection](.agents/skills/production-engineering/topics/042-garbage-collection.md) | B |
-| 43 | [Thread Safety](.agents/skills/production-engineering/topics/043-thread-safety.md) | B |
-| 44 | [Backpressure](.agents/skills/production-engineering/topics/044-backpressure.md) | B |
-| 45 | [Autoscaling](.agents/skills/production-engineering/topics/045-autoscaling.md) | B |
-| 46 | [Horizontal Scaling](.agents/skills/production-engineering/topics/046-horizontal-scaling.md) | B |
-| 47 | [Vertical Scaling](.agents/skills/production-engineering/topics/047-vertical-scaling.md) | B |
-| 48 | [CDN](.agents/skills/production-engineering/topics/048-cdn.md) | B |
-| 49 | [Edge Caching](.agents/skills/production-engineering/topics/049-edge-caching.md) | B |
-| 50 | [Cache Invalidation](.agents/skills/production-engineering/topics/050-cache-invalidation.md) | B |
-| 51 | [Feature Flags](.agents/skills/production-engineering/topics/051-feature-flags.md) | C |
-| 52 | [Blue-Green Deployment](.agents/skills/production-engineering/topics/052-blue-green-deployment.md) | C |
-| 53 | [Canary Releases](.agents/skills/production-engineering/topics/053-canary-releases.md) | C |
-| 54 | [Rolling Deployments](.agents/skills/production-engineering/topics/054-rolling-deployments.md) | C |
-| 55 | [Rollbacks](.agents/skills/production-engineering/topics/055-rollbacks.md) | C |
-| 56 | [Health Checks](.agents/skills/production-engineering/topics/056-health-checks.md) | C |
-| 57 | [Liveness & Readiness Probes](.agents/skills/production-engineering/topics/057-liveness-and-readiness-probes.md) | C |
-| 58 | [Monitoring](.agents/skills/production-engineering/topics/058-monitoring.md) | C |
-| 59 | [Logging](.agents/skills/production-engineering/topics/059-logging.md) | C |
-| 60 | [Distributed Tracing](.agents/skills/production-engineering/topics/060-distributed-tracing.md) | C |
-| 61 | [Metrics](.agents/skills/production-engineering/topics/061-metrics.md) | C |
-| 62 | [Alerts](.agents/skills/production-engineering/topics/062-alerts.md) | C |
-| 63 | [SLOs](.agents/skills/production-engineering/topics/063-slos.md) | C |
-| 64 | [SLIs](.agents/skills/production-engineering/topics/064-slis.md) | C |
-| 65 | [Error Budgets](.agents/skills/production-engineering/topics/065-error-budgets.md) | C |
-| 66 | [Observability](.agents/skills/production-engineering/topics/066-observability.md) | C |
-| 67 | [Secrets Management](.agents/skills/production-engineering/topics/067-secrets-management.md) | D |
-| 68 | [IAM](.agents/skills/production-engineering/topics/068-iam.md) | D |
-| 69 | [OAuth](.agents/skills/production-engineering/topics/069-oauth.md) | D |
-| 70 | [JWT Rotation](.agents/skills/production-engineering/topics/070-jwt-rotation.md) | D |
-| 71 | [TLS](.agents/skills/production-engineering/topics/071-tls.md) | D |
-| 72 | [Encryption at Rest](.agents/skills/production-engineering/topics/072-encryption-at-rest.md) | D |
-| 73 | [Encryption in Transit](.agents/skills/production-engineering/topics/073-encryption-in-transit.md) | D |
-| 74 | [WAF](.agents/skills/production-engineering/topics/074-waf.md) | D |
-| 75 | [DDoS Protection](.agents/skills/production-engineering/topics/075-ddos-protection.md) | D |
-| 76 | [CORS](.agents/skills/production-engineering/topics/076-cors.md) | D |
-| 77 | [CSRF](.agents/skills/production-engineering/topics/077-csrf.md) | D |
-| 78 | [SQL Injection](.agents/skills/production-engineering/topics/078-sql-injection.md) | D |
-| 79 | [XSS](.agents/skills/production-engineering/topics/079-xss.md) | D |
-| 80 | [SSRF](.agents/skills/production-engineering/topics/080-ssrf.md) | D |
-| 81 | [Database Migrations](.agents/skills/production-engineering/topics/081-database-migrations.md) | E |
-| 82 | [Schema Versioning](.agents/skills/production-engineering/topics/082-schema-versioning.md) | E |
-| 83 | [Disaster Recovery](.agents/skills/production-engineering/topics/083-disaster-recovery.md) | F |
-| 84 | [Backups](.agents/skills/production-engineering/topics/084-backups.md) | F |
-| 85 | [Failover](.agents/skills/production-engineering/topics/085-failover.md) | F |
-| 86 | [Multi-Region Deployment](.agents/skills/production-engineering/topics/086-multi-region-deployment.md) | F |
-| 87 | [Chaos Engineering](.agents/skills/production-engineering/topics/087-chaos-engineering.md) | F |
-| 88 | [Cost Optimization](.agents/skills/production-engineering/topics/088-cost-optimization.md) | F |
-| 89 | [Cold Starts](.agents/skills/production-engineering/topics/089-cold-starts.md) | G |
-| 90 | [Serverless Limits](.agents/skills/production-engineering/topics/090-serverless-limits.md) | G |
-| 91 | [Latency](.agents/skills/production-engineering/topics/091-latency.md) | G |
-| 92 | [Throughput](.agents/skills/production-engineering/topics/092-throughput.md) | G |
-| 93 | [P99 Latency](.agents/skills/production-engineering/topics/093-p99-latency.md) | G |
-| 94 | [Tail Latency](.agents/skills/production-engineering/topics/094-tail-latency.md) | G |
-| 95 | [Network Partitions](.agents/skills/production-engineering/topics/095-network-partitions.md) | H |
-| 96 | [Clock Skew](.agents/skills/production-engineering/topics/096-clock-skew.md) | H |
-| 97 | [DNS](.agents/skills/production-engineering/topics/097-dns.md) | H |
-| 98 | [TCP vs UDP](.agents/skills/production-engineering/topics/098-tcp-vs-udp.md) | H |
-| 99 | [HTTP/2 & HTTP/3](.agents/skills/production-engineering/topics/099-http-2-and-http-3.md) | H |
-| 100 | [gRPC](.agents/skills/production-engineering/topics/100-grpc.md) | H |
-| 101 | [Webhooks](.agents/skills/production-engineering/topics/101-webhooks.md) | H |
-| 102 | [API Versioning](.agents/skills/production-engineering/topics/102-api-versioning.md) | H |
-| 103 | [Semantic Versioning](.agents/skills/production-engineering/topics/103-semantic-versioning.md) | H |
-| 104 | [Infrastructure as Code](.agents/skills/production-engineering/topics/104-infrastructure-as-code.md) | I |
-| 105 | [Terraform](.agents/skills/production-engineering/topics/105-terraform.md) | I |
-| 106 | [Helm Charts](.agents/skills/production-engineering/topics/106-helm-charts.md) | I |
-| 107 | [Build Caching](.agents/skills/production-engineering/topics/107-build-caching.md) | I |
-| 108 | [Dependency Hell](.agents/skills/production-engineering/topics/108-dependency-hell.md) | I |
-| 109 | [Production Incidents](.agents/skills/production-engineering/topics/109-production-incidents.md) | J |
-| 110 | [On-Call](.agents/skills/production-engineering/topics/110-on-call.md) | J |
-| 111 | [Postmortems](.agents/skills/production-engineering/topics/111-postmortems.md) | J |
+Search it offline:
 
-## By Category
-
-### Category A — Backend Architecture & API Engineering (24 topics)
-
-1 Rate Limiting, 2 Caching, 3 Load Balancing, 4 Reverse Proxies, 5 API Gateways, 6 CI/CD, 7 Docker, 8 Kubernetes, 9 Service Discovery, 10 Circuit Breakers, 11 Timeouts, 12 Retries, 13 Exponential Backoff, 14 Idempotency, 15 Message Queues, 16 Pub/Sub, 17 Event-Driven Architecture, 18 Distributed Transactions, 19 Saga Pattern, 20 Dead Letter Queues, 21 Cron Jobs, 22 WebSockets, 23 Long Polling, 24 Server-Sent Events
-
-### Category B — Database Engineering & Distributed Systems (26 topics)
-
-25 Database Indexing, 26 Query Optimization, 27 N+1 Queries, 28 Connection Pooling, 29 Read Replicas, 30 Sharding, 31 Partitioning, 32 Replication, 33 Leader Election, 34 CAP Theorem, 35 Eventual Consistency, 36 Optimistic Locking, 37 Pessimistic Locking, 38 Distributed Locks, 39 Race Conditions, 40 Deadlocks, 41 Memory Leaks, 42 Garbage Collection, 43 Thread Safety, 44 Backpressure, 45 Autoscaling, 46 Horizontal Scaling, 47 Vertical Scaling, 48 CDN, 49 Edge Caching, 50 Cache Invalidation
-
-### Category C — Deployment & Production Operations (16 topics)
-
-51 Feature Flags, 52 Blue-Green Deployment, 53 Canary Releases, 54 Rolling Deployments, 55 Rollbacks, 56 Health Checks, 57 Liveness & Readiness Probes, 58 Monitoring, 59 Logging, 60 Distributed Tracing, 61 Metrics, 62 Alerts, 63 SLOs, 64 SLIs, 65 Error Budgets, 66 Observability
-
-### Category D — Security Engineering (14 topics)
-
-67 Secrets Management, 68 IAM, 69 OAuth, 70 JWT Rotation, 71 TLS, 72 Encryption at Rest, 73 Encryption in Transit, 74 WAF, 75 DDoS Protection, 76 CORS, 77 CSRF, 78 SQL Injection, 79 XSS, 80 SSRF
-
-### Category E — Database Lifecycle (2 topics)
-
-81 Database Migrations, 82 Schema Versioning
-
-### Category F — Disaster Recovery & Reliability (6 topics)
-
-83 Disaster Recovery, 84 Backups, 85 Failover, 86 Multi-Region Deployment, 87 Chaos Engineering, 88 Cost Optimization
-
-### Category G — Performance Engineering (6 topics)
-
-89 Cold Starts, 90 Serverless Limits, 91 Latency, 92 Throughput, 93 P99 Latency, 94 Tail Latency
-
-### Category H — Networking & Communication (9 topics)
-
-95 Network Partitions, 96 Clock Skew, 97 DNS, 98 TCP vs UDP, 99 HTTP/2 & HTTP/3, 100 gRPC, 101 Webhooks, 102 API Versioning, 103 Semantic Versioning
-
-### Category I — Infrastructure & Build Engineering (5 topics)
-
-104 Infrastructure as Code, 105 Terraform, 106 Helm Charts, 107 Build Caching, 108 Dependency Hell
-
-### Category J — Production Incident Management (3 topics)
-
-109 Production Incidents, 110 On-Call, 111 Postmortems
-
-## Repository Architecture
-
+```bash
+python scripts/search_topics.py "rate limit"
+python scripts/search_topics.py --role sre --category C
+python scripts/search_topics.py idempotency --json
 ```
-.agents/skills/production-engineering/
-├── SKILL.md                 # activation contract: when to load, decision framework, risks
-├── topics/                  # 111 topic docs, NNN-slug.md, 24 sections each
-├── references/              # 15 deep references (architecture, backend, distributed, reliability,
-│                            #   security, performance, observability, infrastructure, deployment,
-│                            #   testing, database, networking, ai-engineering, incident-management,
-│                            #   engineering-checklists)
-├── workflows/               # 6 playbooks (new service, readiness, perf, incident, security, architecture)
-└── templates/               # ADR, technical design doc, incident report, readiness checklist
-docs/                        # installation, usage, agents, architecture, topic index, FAQ
-examples/                    # fastapi skeleton, distributed system (RabbitMQ), AI agent orchestrator, DB resilience
-scripts/                     # validate_skills.py · check_topic_coverage.py · generate_topic_index.py
-tests/                       # pytest suite (structure, coverage, metadata)
-.github/                     # CI (validate on push/PR), issue templates, PR template
+
+Or search the Markdown directly:
+
+```bash
+grep -ril "idempotency" .agents/skills/production-engineering/topics
+```
+
+Full catalog: [docs/topic-catalog.md](docs/topic-catalog.md) ·
+Full index: [docs/topic-index.md](docs/topic-index.md) ·
+JSON: [docs/topic-catalog.json](docs/topic-catalog.json).
+
+## Role Bundles
+
+Start with the function closest to your work, then narrow to 2–4 topics:
+
+| Role | Bundle |
+|---|---|
+| Backend service engineer | [Backend bundle](docs/role-bundles.md#backend-service-engineer) |
+| SRE / on-call | [SRE bundle](docs/role-bundles.md#sre--on-call) |
+| Platform / DevOps | [Platform bundle](docs/role-bundles.md#platform--devops) |
+| Database engineer | [Database bundle](docs/role-bundles.md#database-engineer) |
+| Security engineer | [Security bundle](docs/role-bundles.md#security-engineer) |
+| Performance engineer | [Performance bundle](docs/role-bundles.md#performance-engineer) |
+| Network engineer | [Network bundle](docs/role-bundles.md#network-engineer) |
+| Incident commander / manager | [Incident bundle](docs/role-bundles.md#incident-commander--engineering-manager) |
+| AI / LLM application builder | [LLM bundle](docs/role-bundles.md#ai--llm-application-builder) |
+
+## Validation CLI Quick Start
+
+The repository ships a small, dependency-free validation CLI. It works offline
+except where a test installs example packages.
+
+```bash
+# Structure and numbering (111 topics, 24 sections each)
+python scripts/check_topic_coverage.py
+python scripts/validate_skills.py
+
+# Generated docs must match the source of truth
+python scripts/generate_topic_index.py --check
+python scripts/generate_topic_catalog.py --check
+
+# Tests (install pytest first)
+python -m pip install "pytest>=8,<9"
+pytest tests/ -q
+
+# Agent compatibility report (offline; JSON + Markdown)
+python scripts/agent_compatibility_check.py \
+  --json reports/agent.json \
+  --markdown reports/agent.md \
+  --commit "$(git rev-parse HEAD)"
+
+# External links: parse offline by default; live probing is opt-in
+python scripts/check_external_links.py --offline --json reports/links.json
+```
+
+Regenerate catalog and index after editing topics:
+
+```bash
+python scripts/generate_topic_catalog.py
+python scripts/generate_topic_index.py
 ```
 
 ## Installation
@@ -231,38 +154,86 @@ tests/                       # pytest suite (structure, coverage, metadata)
 ### OpenCode
 
 ```bash
-# Project-local (recommended): clone, OpenCode discovers .agents/skills/ automatically
 git clone https://github.com/ghanendrasahu/production-engineering.git
 cd production-engineering
-
-# Or user-global: copy the skill into your global skills directory
-mkdir -p ~/.config/opencode/skills
-cp -r .agents/skills/production-engineering ~/.config/opencode/skills/
+# Project-local: OpenCode discovers .agents/skills/ automatically.
 ```
 
-Or register it in `opencode.jsonc` as a source root:
-
-```jsonc
-{ "$schema": "https://opencode.ai/config.json", "skills": ["~/source/production-engineering/.agents/skills"] }
-```
-
-Skill ID is `production-engineering`; invoke with `@production-engineering <task>` or let it auto-activate.
+User-global install options are in [docs/installation.md](docs/installation.md).
+The skill ID is `production-engineering`; invoke it with
+`@production-engineering` or let it auto-activate from the description.
 
 ### Claude Code
 
 ```bash
 git clone https://github.com/ghanendrasahu/production-engineering.git
 mkdir -p ~/.claude/skills/production-engineering
-cp -r production-engineering/.agents/skills/production-engineering/. ~/.claude/skills/production-engineering/
+cp -r production-engineering/.agents/skills/production-engineering/. \
+      ~/.claude/skills/production-engineering/
 ```
 
-### Any agent / manual use
+### Codex CLI / `.agents/skills` readers
 
-Every topic is plain Markdown at `.agents/skills/production-engineering/topics/NNN-slug.md` — paste the relevant ones into your agent's context. See [docs/installation.md](docs/installation.md) and [docs/supported-agents.md](docs/supported-agents.md).
+Clone anywhere and let the agent discover `.agents/skills/` from the checkout,
+or copy/symlink the skill directory into the agent's global skills path.
+
+### Cursor / Cline / Windsurf / web chat
+
+These have no native skill discovery in this repository's tested configuration.
+Paste the specific topic Markdown into the project rules or chat context. The
+documents are self-contained; relative links may not resolve when pasted alone.
+
+Full details and caveats: [docs/installation.md](docs/installation.md) and
+[docs/supported-agents.md](docs/supported-agents.md).
+
+## Upgrade
+
+```bash
+cd production-engineering
+git pull --ff-only
+```
+
+If you copied the skill into an agent directory, re-copy it after upgrading:
+
+```bash
+rm -rf ~/.claude/skills/production-engineering
+cp -r .agents/skills/production-engineering ~/.claude/skills/
+```
+
+Pin to a release tag when reproducibility matters:
+
+```bash
+git fetch --tags
+git checkout v1.2.0        # latest tagged release
+```
+
+Check [CHANGELOG.md](CHANGELOG.md) before jumping versions. The topic IDs are
+stable; a catalog or documentation change does not renumber topics.
+
+## Release Verification
+
+Release artifacts are built by [`.github/workflows/release.yml`](.github/workflows/release.yml)
+from a tag and include a ZIP bundle, an SPDX JSON SBOM, and `SHA256SUMS`.
+
+```bash
+# 1. Verify checksums
+sha256sum -c SHA256SUMS
+
+# 2. Verify build provenance (GitHub CLI)
+gh attestation verify production-engineering-v2.0.0.zip \
+  --repo ghanendrasahu/production-engineering
+
+# 3. Inspect the SBOM (any SPDX viewer or jq)
+jq '.packages | length' sbom.spdx.json
+```
+
+If attestations are unavailable in your environment (for example, a private
+mirror without GitHub Advanced Security), use the checksums and the recorded
+workflow run. The limitation is documented in [SECURITY.md](SECURITY.md).
 
 ## Usage Examples
 
-**Design review (architecture):**
+**Design review:**
 
 > `@production-engineering Review this design: webhooks → Kafka → 3 consumers, Postgres outbox. CRITICAL/HIGH/MEDIUM per item, and the failure modes I must test before launch.`
 
@@ -282,9 +253,9 @@ Every topic is plain Markdown at `.agents/skills/production-engineering/topics/N
 
 > `@production-engineering EXPLAIN ANALYZE this plan and fix the N+1. Then tell me the p99 floor I can promise.`
 
-## Decision Framework (what makes this different)
+## Decision Framework
 
-Every recommendation is classified before it's made:
+Every recommendation is classified before it is made:
 
 | Class | Meaning |
 | --- | --- |
@@ -294,54 +265,85 @@ Every recommendation is classified before it's made:
 | **LOW** | Optional polish |
 | **NOT APPLICABLE** | Unneeded — do not raise it |
 
-Preferring the simplest architecture that meets requirements; no Kubernetes/Kafka/Redis "just in case"; no caching without invalidation; no retries without idempotency; no locks without TTL + fencing. The skill exists to make agents say **less but better**.
+Prefer the simplest architecture that meets requirements: no Kubernetes/Kafka/Redis
+"just in case"; no caching without invalidation; no retries without idempotency;
+no locks without TTL + fencing. The skill exists to make agents say **less but
+better**.
 
-## Community
+## Repository Architecture
 
-| Channel | Use for |
-|---|---|
-| [Discussions](https://github.com/ghanendrasahu/production-engineering/discussions) | Questions, ideas, show-and-tell, polls — the fastest path to help |
-| [Issues](https://github.com/ghanendrasahu/production-engineering/issues) | Bugs (template provided), documentation corrections, proposals, feature requests |
-| [Discussions → Announcements](https://github.com/ghanendrasahu/production-engineering/discussions/categories/announcements) | Release notes and maintainer updates |
-| [Milestones](https://github.com/ghanendrasahu/production-engineering/milestones) | v1.1.0 → v2.0.0 roadmap |
+```
+.agents/skills/production-engineering/
+├── SKILL.md                 # activation contract, decision framework, safety rules
+├── topics/                  # 111 topic docs, NNN-slug.md, 24 sections each
+├── references/              # 15 deep references
+├── workflows/               # 6 playbooks
+└── templates/               # ADR, design doc, incident report, readiness checklist
+docs/                        # catalog, index, role bundles, agents, review matrix, policy
+examples/                    # FastAPI, RabbitMQ workers, AI agent orchestrator, DB resilience
+scripts/                      # validation, catalog, search, agent suite, link checker
+tests/                       # pytest suite (structure, catalog, links, agents, examples)
+.github/workflows/            # validate, CodeQL, dependency review, SBOM, scan, release, links
+audit/                       # v2.0.0 hardening audit
+```
 
-**Contribution categories** (labels): `documentation` corrections · `proposal` (new topics 112+) · `enhancement` examples · `testing` improvements · `compatibility` (agent integrations) · `security`. Start with `good first issue`; big projects carry `help wanted`. See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/discussions.md](docs/discussions.md).
+## Security and Supply Chain
 
-## Security & Trust
+- **No credentials in the tree.** Tests fail CI if a credential-like pattern appears.
+- **Least-privilege workflows.** Each workflow declares only the permissions it needs.
+- **Pinned dependencies.** Actions use full commit SHAs; example images use tag + digest.
+- **Static analysis and review.** CodeQL for Python; dependency review on pull requests.
+- **Release integrity.** SBOM, SHA-256 checksums, and build provenance attestations.
+- **Honest limitations.** Some controls require repository settings (code scanning,
+  dependency graph, attestations) that a mirror may not have. See [SECURITY.md](SECURITY.md).
+- **Dependency policy:** [docs/dependency-policy.md](docs/dependency-policy.md).
 
-- **No credentials anywhere** — tree and git history scanned; tests fail CI if a secret pattern ever appears.
-- **Secret scanning + push protection** enabled on this repository; **Dependabot** weekly for Actions and examples; **private vulnerability reporting** enabled.
-- **Least-privilege CI** (`contents: read`), pinned CI dependencies, non-root example containers.
-- **MIT license** — no lock-in, no hidden terms, no data collection. The library runs fully offline.
-- **Verification is public** — every release lists exact validation results ([v1.0.1 release notes](https://github.com/ghanendrasahu/production-engineering/releases/tag/v1.0.1)); re-run them yourself with three commands.
-- To report a vulnerability: [SECURITY.md](SECURITY.md) — never a public issue.
+Report vulnerabilities privately via [SECURITY.md](SECURITY.md), never a public issue.
+
+## CI and Maintenance
+
+| Workflow | Trigger | Blocking? |
+|---|---|---|
+| `validate.yml` | push to `main`, pull requests | ✅ required checks |
+| `codeql.yml` | push/PR to `main`, weekly | advisory code scanning |
+| `dependency-review.yml` | pull requests | high/critical dependency changes |
+| `external-link-check.yml` | weekly, relevant pushes/PRs | ❌ warn-only |
+| `container-scan.yml` | example changes, weekly | advisory scan |
+| `sbom.yml` | release published, manual | advisory artifact |
+| `release.yml` | `v*` tags | release publication |
+
+Required branch-protection checks remain
+`Topic coverage + skill structure` and
+`Example validation (FastAPI + agent orchestrator)`.
 
 ## Contributing
-
-Contributions welcome — from first-PR documentation fixes to new topic proposals.
 
 ```bash
 git clone https://github.com/ghanendrasahu/production-engineering.git
 cd production-engineering
-python -m pip install pytest
+python -m pip install "pytest>=8,<9"
 python scripts/check_topic_coverage.py    # 111/111 expected
 python scripts/validate_skills.py         # 0 problems expected
-pytest tests/ -q                          # all green expected
+python scripts/generate_topic_catalog.py --check
+pytest tests/ -q
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SUPPORT.md](SUPPORT.md) · issue templates · [discussions](https://github.com/ghanendrasahu/production-engineering/discussions).
+See [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) ·
+[SUPPORT.md](SUPPORT.md) · issue templates · [discussions](https://github.com/ghanendrasahu/production-engineering/discussions).
 
 ## Roadmap
 
-See [GitHub Milestones](https://github.com/ghanendrasahu/production-engineering/milestones) and the [Discussions](https://github.com/ghanendrasahu/production-engineering/discussions) planning threads. High level:
+- **v1.2.0** — latest tagged release: governance, live Docker CI, review matrix, DB resilience example.
+- **v2.0.0 (in progress)** — machine-readable catalog, agent compatibility suite,
+  external-link reporting, security/supply-chain workflows, CI quality, documentation
+  hardening, example improvements. See [audit/v2.0.0-audit.md](audit/v2.0.0-audit.md).
+- **Later** — new topics via the proposal process, localization, community bundles.
 
-- **v1.1.0** — live example verification (FastAPI + RabbitMQ), Dependabot PRs merged, 22 broken reference links fixed, agent compatibility review, community readiness (merged; consolidated into v1.2.0 — no separate tag was created)
-- **v1.2.0** — governance (branch protection), live Docker CI integration, agent compatibility suite, review matrix, DB resilience example (current)
-- **v2.0** — 112+ topics via proposal process · catalog listings · localization (de, hi, pt, es)
+## Version and Changelog
 
-## Version & Changelog
-
-Current: **v1.2.0** — see [CHANGELOG.md](CHANGELOG.md) and [releases](https://github.com/ghanendrasahu/production-engineering/releases).
+Current tagged release: **v1.2.0** — see [CHANGELOG.md](CHANGELOG.md) and
+[releases](https://github.com/ghanendrasahu/production-engineering/releases).
+The v2.0.0 work is unreleased until a `v2.0.0` tag exists.
 
 ## License
 
@@ -352,12 +354,12 @@ Current: **v1.2.0** — see [CHANGELOG.md](CHANGELOG.md) and [releases](https://
 - The **SRE book and workbook** (Google) — the source of the SLO/error-budget framing.
 - **Anthropic** — skill format and agent integration conventions this library targets.
 - **The PostgreSQL, RabbitMQ, Kubernetes, Prometheus, OpenTelemetry, and Apache Kafka communities** — the machinery these topics describe.
-- **OWASP** — the security content in this library stands on the OWASP corpus.
-- Everyone who issues feedback, PRs, and correction notices — this library gets better because you do.
+- **OWASP** — the security content stands on the OWASP corpus.
+- Everyone who issues feedback, PRs, and correction notices.
 
 ## Maintainer
 
 **Ghanendra Sahu** — [github.com/ghanendrasahu](https://github.com/ghanendrasahu).
-Communication: [GitHub Discussions](https://github.com/ghanendrasahu/production-engineering/discussions) and [Issues](https://github.com/ghanendrasahu/production-engineering/issues). Security matters: [SECURITY.md](SECURITY.md).
-
-Please don't send private messages for support — public channels keep answers useful for everyone.
+Communication: [GitHub Discussions](https://github.com/ghanendrasahu/production-engineering/discussions)
+and [Issues](https://github.com/ghanendrasahu/production-engineering/issues).
+Security matters: [SECURITY.md](SECURITY.md).
