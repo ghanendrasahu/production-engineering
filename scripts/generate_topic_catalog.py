@@ -186,8 +186,8 @@ def render_markdown(catalog: list[dict]) -> str:
         "| `primary_sources` | `[]` | Empty until sources are independently verified |",
         "",
         "`roles` are derived from category ownership and stable topic titles. "
-        "They describe which functions usually own the topic; they are not "
-        "claims about required experience.",
+        + "They describe which functions usually own the topic; they are not "
+        + "claims about required experience.",
         "",
         "**Do not treat this catalog as a fact-check record.** It records " +
         "structure and review state only.",
