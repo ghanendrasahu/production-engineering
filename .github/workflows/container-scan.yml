@@ -1,0 +1,76 @@
+name: Container scan
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "examples/distributed-systems/**"
+      - ".github/workflows/container-scan.yml"
+  pull_request:
+    paths:
+      - "examples/distributed-systems/**"
+      - ".github/workflows/container-scan.yml"
+  schedule:
+    # Weekly, Monday 06:41 UTC.
+    - cron: "41 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+concurrency:
+  group: container-scan-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Build and scan example image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build example image
+        run: |
+          docker build \
+            --tag "production-engineering-example:${GITHUB_SHA}" \
+            examples/distributed-systems
+
+      - name: Scan image (table report)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: production-engineering-example:${{ github.sha }}
+          format: table
+          output: trivy-report.txt
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Scan image (SARIF for code scanning)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: production-engineering-example:${{ github.sha }}
+          format: sarif
+          output: trivy-results.sarif
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Upload SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        with:
+          sarif_file: trivy-results.sarif
+          category: container
+
+      - name: Upload scan artifacts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: container-scan-report
+          path: |
+            trivy-report.txt
+            trivy-results.sarif
+          if-no-files-found: warn
+          retention-days: 30

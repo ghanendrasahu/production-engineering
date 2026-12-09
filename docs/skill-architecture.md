@@ -46,7 +46,7 @@ Every element has one job: activation (SKILL), selection (topic docs), depth (re
 └── templates/                             ← ADR, TDD, incident report, readiness checklist
 ```
 
-Repo-level extras: `docs/` (human docs), `examples/` (runnable), `scripts/` (validation), `tests/` (pytest), `.github/` (CI + templates).
+Repo-level extras: `docs/` (human docs, catalog, role bundles), `examples/` (runnable), `scripts/` (validation, catalog, search, link check), `tests/` (pytest), `audit/` (release audits), `.github/` (CI + templates).
 
 ## The Topic Document Contract (every topic complies)
 
@@ -61,7 +61,7 @@ Repo-level extras: `docs/` (human docs), `examples/` (runnable), `scripts/` (val
 - **Agents retrieve, they don't memorize.** 24 small sections beat one 600-page wall; targeted reads keep the agent fast and un-anchored.
 - **Topics are the unit of change** — a PR touches 1 topic + generated index; conflicts stay small; review stays mechanical (checklist per section).
 - **References compress skills, references don't replace them** — mechanism once, applied everywhere via cross-references.
-- **Validation is objective** — `scripts/check_topic_coverage.py` enforces numbering/identity; `validate_skills.py` enforces structure/links/fences/secrets; `generate_topic_index.py --check` enforces the index; CI runs all three.
+- **Validation is objective** — `check_topic_coverage.py` enforces numbering/identity; `validate_skills.py` enforces structure/links/fences/secrets; `generate_topic_index.py --check` and `generate_topic_catalog.py --check` enforce generated artifacts; `agent_compatibility_check.py` enforces the agent contract; CI runs all of them.
 
 ## Invariants Enforced by CI
 
@@ -70,6 +70,9 @@ Repo-level extras: `docs/` (human docs), `examples/` (runnable), `scripts/` (val
 - all relative links inside the skill resolve
 - no secrets/tokens (regex scan)
 - docs/topic-index.md matches generated content
+- docs/topic-catalog.json and docs/topic-catalog.md match generated content
+- agent compatibility suite passes its structural + behavioral checks
+- external links are parsed offline in the required job; live probing is warn-only
 
 ## Evolution Rules (how to extend without breaking agents)
 

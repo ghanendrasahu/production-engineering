@@ -90,6 +90,28 @@ def test_ci_workflow_least_privilege():
     assert "contents: read" in wf, "workflow must declare least-privilege permissions"
 
 
+def test_all_workflows_declare_permissions():
+    for path in sorted((REPO / ".github" / "workflows").glob("*.yml")):
+        text = path.read_text(encoding="utf-8")
+        assert re.search(r"(?m)^permissions:\s*$", text), (
+            f"{path.name}: missing top-level permissions block"
+        )
+        assert "write-all" not in text, f"{path.name}: write-all permissions"
+
+
+def test_actions_are_pinned_to_full_shas():
+    import re
+
+    uses = re.compile(r"uses:\s*([^\s#]+)")
+    for path in sorted((REPO / ".github" / "workflows").glob("*.yml")):
+        for target in uses.findall(path.read_text(encoding="utf-8")):
+            if target.startswith("./"):
+                continue
+            assert re.fullmatch(r"[^@]+@[0-9a-f]{40}", target), (
+                f"{path.name}: action not pinned to a full commit SHA: {target}"
+            )
+
+
 def test_security_policy_present():
     assert (REPO / "SECURITY.md").exists()
 

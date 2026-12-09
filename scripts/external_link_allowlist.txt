@@ -1,0 +1,6 @@
+# External link allowlist
+#
+# One URL per line. Listed URLs are skipped by scripts/check_external_links.py.
+# Use sparingly: only for sources that are intentionally unreachable from CI
+# (for example, a vendor docs site that blocks automated checkers).
+# Prefer fixing the link; an allowlist entry is a documented exception.

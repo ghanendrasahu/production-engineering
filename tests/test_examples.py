@@ -35,6 +35,46 @@ def test_healthz_readyz_ok():
     assert r.status_code == 200 and r.json()["status"] == "ok"
     r = client.get("/readyz")
     assert r.status_code == 200 and r.json()["status"] == "ready"
+    assert r.json()["checks"]["database"] == "ok"
+
+
+def test_readyz_degrades_when_dependency_unavailable(monkeypatch):
+    import app as app_module
+
+    monkeypatch.setattr(
+        app_module.settings, "database_url", "postgresql://user@db:5432/app"
+    )
+    r = client.get("/readyz")
+    assert r.status_code == 503
+    assert r.json()["detail"]["checks"]["database"] == "error"
+
+
+def test_readyz_degrades_while_shutting_down(monkeypatch):
+    import app as app_module
+
+    monkeypatch.setattr(app_module.state, "shutting_down", True)
+    try:
+        r = client.get("/readyz")
+        assert r.status_code == 503
+        assert r.json()["detail"]["reason"] == "shutting_down"
+    finally:
+        monkeypatch.setattr(app_module.state, "shutting_down", False)
+
+
+def test_oversized_request_rejected_at_boundary():
+    payload = {"text": "a" * 1_048_577}
+    r = client.post(
+        "/echo", json=payload, headers={"Idempotency-Key": "oversized-check-1"}
+    )
+    assert r.status_code == 413
+    assert "X-Request-Id" in r.headers
+
+
+def test_metrics_use_bounded_route_labels():
+    client.get("/healthz")
+    r = client.get("/metrics")
+    assert r.status_code == 200
+    assert 'route="/healthz"' in r.text
 
 
 def test_metrics_exported():

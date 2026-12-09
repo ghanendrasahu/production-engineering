@@ -1,13 +1,15 @@
 # Independent Review Matrix — 111 Topics
 
-Method (honest scope):
+Method (honest scope, updated 2026-12-09):
 
 - **Structure**: every topic programmatically verified — 24 required sections present, frontmatter valid, code fences balanced, no placeholders, ≥300 words (avg ≈1,184), numbering 1–111 unique, canonical titles match scope.
-- **Links**: all internal links resolve; all external reference links in §24 were fetched and fixed (22 corrected 2026-11-08); remaining unreachable ones are fake example hosts by design.
+- **Internal links**: all relative links resolve in CI.
+- **External links**: §24 links were fetched and corrected during the 2026-11-08 pass (22 fixed). Since v2.0.0 they are checked by a **warn-only** weekly workflow; reachability is not re-verified on every push and a 200 response is **not** a fact-check.
+- **Catalog review status**: all 111 topics are `review_status: needs-review`, `reviewed_at: null`, `primary_sources: []` until an independent review is recorded. See [`docs/topic-catalog.json`](topic-catalog.json).
 - **Fact-check status**:
-  - **Verified against primary sources (this pass)**: SRE burn-rate alerting (Google SRE Workbook ch.5: 14.4x/1h long+5m short page, 6x/6h+30m page, 1x/3d+6h ticket); SLO error-budget arithmetic (corrected to 43.2 min at 99.9% / 21.6 min at 99.95% per 30d); WHATWG HTML SSE spec (RFC6202 error fixed); HTTP/2 Rapid Reset CVE id; Raft election-timer range; PostgreSQL `SELECT ... FOR UPDATE SKIP LOCKED` pattern; Prometheus histogram function names; TLS 1.3 cipher suites listed.
+  - **Verified against primary sources (2026-11-08 pass)**: SRE burn-rate alerting (Google SRE Workbook ch.5: 14.4x/1h long+5m short page, 6x/6h+30m page, 1x/3d+6h ticket); SLO error-budget arithmetic (corrected to 43.2 min at 99.9% / 21.6 min at 99.95% per 30d); WHATWG HTML SSE spec (RFC6202 error fixed); HTTP/2 Rapid Reset CVE id; Raft election-timer range; PostgreSQL `SELECT ... FOR UPDATE SKIP LOCKED` pattern; Prometheus histogram function names; TLS 1.3 cipher suites listed.
   - **Not fact-checked line-by-line**: narrative production scenarios (illustrative, labeled as such), latency/QPS figures in examples (representative industry values, not benchmarks), legal figures (Capital One SSRF exposure, ~$190M reported).
-- **✅ Structure | ✅ Links | — fact-check depth not individually re-verified beyond the scope above; tracked in issue #14.**
+- **✅ Structure | ✅ Internal links | — external links warn-only | — per-topic review pending; tracked in issue #14.**
 
 | # | Topic | Cat | Structure | Links | Fact depth |
 |---|---|---|---|---|---|
@@ -133,4 +135,4 @@ Method (honest scope):
 | topics 044 | Dead link (O'Reilly "Release It!" URL rotated) | Fixed → release-it-2nd URL |
 | 19 topic files | 21 dead external URLs (404/DNS) in §24 | All fixed to verified-200 URLs |
 
-Review log: structure 111/111 ✅ · links 111/111 ✅ · fact corrections applied: 5 (all verified above)
+Review log: structure 111/111 ✅ · internal links 111/111 ✅ · external links: 2026-11-08 pass, now warn-only weekly · per-topic fact review pending (catalog `needs-review`)

@@ -3,16 +3,48 @@
 ## Activating the Skill
 
 - **OpenCode / Claude Code**: `@production-engineering <your task>`, or let auto-activation route it (triggers on "production-ready", "deploy", "reliability", "SLO", "incident", "scale", "cache", etc.).
+- **Codex CLI / `.agents/skills` readers**: point the agent at the checkout and ask for production-engineering.
 - **Manual**: paste the specific topic doc into your agent's context and ask it to apply it.
+
+## Quick Start (offline CLI)
+
+Everything below is plain Python plus the repo files — no server, account, or
+network access:
+
+```bash
+# Find the right topic
+python scripts/search_topics.py "connection pool"
+python scripts/search_topics.py --role sre --category C
+
+# Inspect catalog metadata (difficulty, maturity, review status)
+python scripts/search_topics.py idempotency --json
+
+# Validate the library after an edit
+python scripts/check_topic_coverage.py
+python scripts/validate_skills.py
+python scripts/generate_topic_catalog.py --check
+python scripts/generate_topic_index.py --check
+```
 
 ## The Working Loop
 
 1. **Frame the task** in one sentence + what "better" means (fewer 5xx? lower p99? faster deploys? safer merges?).
-2. **Load narrowly**: open only the candidate topics (`docs/topic-index.md`) — usually 2–5.
+2. **Load narrowly**: open only the candidate topics (`docs/topic-catalog.md` or `scripts/search_topics.py`) — usually 2–5.
 3. **Classify each recommendation** with the CRITICAL/HIGH/MEDIUM/LOW/NOT-APPLICABLE table from SKILL.md. Challenge any CRITICAL without evidence.
 4. **Ask for the plan, not the code** — the agent should propose: approach → trade-offs → verification → rollout/rollback → only then code.
-5. **Gate on checklists**: deployment → `checklists`/`templates/production-readiness-checklist.md`; security → `workflows/security-review.md`; data → `database-review`-style checks in the audit template.
+5. **Gate on checklists**: deployment → `templates/production-readiness-checklist.md`; security → `workflows/security-review.md`; data → the audit template.
 6. **Record decisions**: ADR for anything you'll forget the reason for (`templates/architecture-decision-record.md`).
+
+## Topic Catalog, Role Bundles, and Search
+
+- [`docs/topic-catalog.json`](topic-catalog.json) — machine-readable metadata for all 111 topics.
+- [`docs/topic-catalog.md`](topic-catalog.md) — the same data as a browsable table.
+- [`docs/role-bundles.md`](role-bundles.md) — curated starting sets by role.
+
+Catalog metadata is conservative by policy: `difficulty: intermediate`,
+`maturity: stable`, `review_status: needs-review`, `reviewed_at: null`, and
+`primary_sources: []` until a topic is independently reviewed. Treat it as a
+structural index, not a fact-check record.
 
 ## Prompts That Work (steal these)
 
