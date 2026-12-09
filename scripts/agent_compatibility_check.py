@@ -40,6 +40,7 @@ REPO = Path(__file__).resolve().parent.parent
 SKILL = REPO / ".agents" / "skills" / "production-engineering"
 SKILL_MD = SKILL / "SKILL.md"
 TOPICS = SKILL / "topics"
+_TOPIC_CACHE: list[dict] | None = None
 WORKFLOWS = SKILL / "workflows"
 TEMPLATES = SKILL / "templates"
 USAGE = REPO / "docs" / "usage.md"
