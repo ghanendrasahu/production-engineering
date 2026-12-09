@@ -177,7 +177,7 @@ def main() -> int:
     ch.basic_qos(prefetch_count=PREFETCH)  # bounded in-flight per worker
     ch.basic_consume(
         queue=TOPOLOGY["queue"],
-        on_message_callback=lambda c, m, p, b: process_message(c, m, p, b),
+        on_message_callback=process_message,
         auto_ack=False,
     )
     install_signal_handlers(conn, ch)
@@ -185,15 +185,15 @@ def main() -> int:
     try:
         ch.start_consuming()
     except KeyboardInterrupt:
-        pass
+        print("interrupt received; shutting down", flush=True)
     finally:
         try:
             if ch.is_open:
                 ch.close()
             if conn.is_open:
                 conn.close()
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as exc:  # noqa: BLE001 — shutdown must not raise
+            print(f"error closing channel/connection: {type(exc).__name__}", flush=True)
     print("worker stopped cleanly", flush=True)
     return 0
 

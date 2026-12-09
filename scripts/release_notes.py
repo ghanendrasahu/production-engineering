@@ -59,8 +59,7 @@ def render(
         "## Release artifacts",
         "",
         f"- `production-engineering-v{version}.zip` — filtered source bundle",
-        f"- `release-manifest.json` — version, source commit, build time, "
-        f"topic count, validation status, payload and ZIP SHA-256",
+        f"- `release-manifest.json` — version, source commit, build time, topic count, validation status, payload and ZIP SHA-256",
         f"- `release-validation.json` — machine-readable release gate report",
         "- `sbom.spdx.json` — SPDX software bill of materials",
         "- `SHA256SUMS` — checksums for every published asset",
@@ -87,16 +86,11 @@ def render(
         "PY",
         "```",
         "",
-        "A checksum match proves integrity, not correctness. Attestation "
-        "verification proves which workflow and tag built the asset. External "
-        "links and per-topic facts are not independently reviewed; see "
-        "`audit/v2.1.0-audit.md` and `docs/source-verification.md`.",
+        "A checksum match proves integrity, not correctness. Attestation verification proves which workflow and tag built the asset. External links and per-topic facts are not independently reviewed; see `audit/v2.1.0-audit.md` and `docs/source-verification.md`.",
         "",
         "## Upgrade from v2.0.0",
         "",
-        "No topic IDs, titles, slugs, or catalog fields were renamed or "
-        "renumbered. Upgrade by checking out the tag and replacing your local "
-        "skill copy:",
+        "No topic IDs, titles, slugs, or catalog fields were renamed or renumbered. Upgrade by checking out the tag and replacing your local skill copy:",
         "",
         "```bash",
         "git fetch --tags",
@@ -117,16 +111,14 @@ def render(
                 f"- Blocking findings: {len(report.get('blocking', []))}",
                 f"- Warnings: {len(report.get('warnings', []))}",
                 "",
-                "Warnings are intentionally non-blocking and documented in the "
-                "audit record.",
+                "Warnings are intentionally non-blocking and documented in the audit record.",
                 "",
             ]
         except (OSError, json.JSONDecodeError):
             lines += [
                 "## Release gate result",
                 "",
-                "The validation report could not be parsed; see the attached "
-                "`release-validation.json`.",
+                "The validation report could not be parsed; see the attached `release-validation.json`.",
                 "",
             ]
     if run_url:
@@ -134,13 +126,9 @@ def render(
     lines += [
         "## Known limitations",
         "",
-        "- No live OpenCode/Claude Code/Codex session is claimed; the agent "
-        "suite is offline structural/behavioral checking unless a runtime run "
-        "is explicitly recorded.",
-        "- External links are checked for reachability by a warn-only weekly "
-        "workflow; a 200 response is not a fact-check.",
-        "- All 111 topics remain `review_status: needs-review` with empty "
-        "`primary_sources` until an independent review is recorded.",
+        "- No live OpenCode/Claude Code/Codex session is claimed; the agent suite is offline structural/behavioral checking unless a runtime run is explicitly recorded.",
+        "- External links are checked for reachability by a warn-only weekly workflow; a 200 response is not a fact-check.",
+        "- All 111 topics remain `review_status: needs-review` with empty `primary_sources` until an independent review is recorded.",
         "",
     ]
     return "\n".join(lines)

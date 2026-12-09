@@ -588,9 +588,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         lines += [f"- {item}" for item in report["warnings"]]
     lines += [
         "",
-        "This report validates repository structure and metadata. It does not "
-        "constitute an independent factual review of every topic or external "
-        "source.",
+        "This report validates repository structure and metadata. It does not constitute an independent factual review of every topic or external source.",
         "",
     ]
     return "\n".join(lines)
@@ -617,6 +615,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
+    version = ""
     try:
         version = normalize_version(args.version or discover_version())
     except ValueError as exc:

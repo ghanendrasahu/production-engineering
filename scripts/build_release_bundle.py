@@ -32,7 +32,6 @@ import os
 import re
 import subprocess
 import sys
-import time
 import zipfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -190,7 +189,7 @@ def _cat_blobs(shas: list[str]) -> dict[str, bytes]:
         try:
             proc.stdin.close()
         except BrokenPipeError:
-            pass
+            proc.stdin = None  # pipe already gone; nothing left to close
         proc.wait(timeout=60)
     return blobs
 

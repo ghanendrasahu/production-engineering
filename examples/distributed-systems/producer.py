@@ -118,8 +118,8 @@ async def lifespan(app: FastAPI):
     try:
         if _conn and _conn.is_open:
             _conn.close()
-    except Exception:  # noqa: BLE001 — shutdown must not raise
-        pass
+    except Exception as exc:  # noqa: BLE001 — shutdown must not raise
+        print(f"error closing broker connection: {type(exc).__name__}", flush=True)
     _conn, _ch = None, None
 
 
