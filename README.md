@@ -2,7 +2,7 @@
 
 # Production Engineering Skills
 
-**v2.0.0 hardening — 111 stable topics, a machine-readable catalog, and agent-neutral validation.**
+**v2.1.0 — 111 stable topics, an offline CLI, a machine-readable catalog, and release artifacts you can verify.**
 
 [![Validate](https://github.com/ghanendrasahu/production-engineering/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/ghanendrasahu/production-engineering/actions/workflows/validate.yml)
 [![CodeQL](https://github.com/ghanendrasahu/production-engineering/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/ghanendrasahu/production-engineering/actions/workflows/codeql.yml)
@@ -16,16 +16,18 @@ deployment, security, reliability, performance, networking, infrastructure, and
 incident management.
 
 [Browse the catalog](docs/topic-catalog.md) · [Role bundles](docs/role-bundles.md) ·
-[Install](#installation) · [Usage](docs/usage.md) · [Supported agents](docs/supported-agents.md)
+[CLI](docs/cli.md) · [Install](#installation) · [Usage](docs/usage.md) ·
+[Supported agents](docs/supported-agents.md)
 
 </div>
 
 ---
 
-> **Release status:** v2.0.0 is the current release. It was cut from `main`
-> and published by the release workflow, which produces the bundle, SBOM,
-> checksums, and build-provenance attestation. See
-> [docs/releasing.md](docs/releasing.md) for the release process.
+> **Release status:** v2.1.0 is the current release. It adds the offline CLI,
+> release validator/manifest pipeline, Node.js example, and community docs.
+> All 111 topic IDs, titles, slugs, and categories remain stable. The release
+> workflow produces a filtered bundle, manifest, SBOM, checksums, and
+> build-provenance attestations. See [docs/releasing.md](docs/releasing.md).
 
 ## Why This Exists
 
@@ -47,11 +49,13 @@ The core knowledge is plain Markdown. It works with **no agent at all**:
 - **No build step.** Read, grep, or print the files.
 - **No agent required.** Agent integrations are optional conveniences.
 - **No network at read time.** Clone once; use offline thereafter.
+- **No third-party CLI dependencies.** The CLI is standard-library Python.
 
 ```bash
 git clone https://github.com/ghanendrasahu/production-engineering.git
 cd production-engineering
 ls .agents/skills/production-engineering/topics | head
+python -m pe_cli search "connection pool"
 ```
 
 Agent support (OpenCode, Claude Code, Codex, Cursor via context) is strictly
@@ -65,11 +69,31 @@ what has and has not been verified.
 | 111 topics, IDs 1–111 | Stable numbering and slugs; no renames or renumbering |
 | 24-section topic docs | Mechanism → implementation → failure modes → testing → checklist |
 | Machine-readable catalog | [`docs/topic-catalog.json`](docs/topic-catalog.json) + human view |
+| Offline CLI | `list`, `search`, `show`, `export`, `validate`, `roles`, `version` |
 | 15 deep references | Architecture, backend, distributed systems, security, reliability, and more |
 | 6 workflows | New service, readiness, performance, incident, security, architecture review |
 | 4 templates | ADR, design doc, incident report, readiness checklist |
-| Optional examples | FastAPI, RabbitMQ workers, AI agent orchestrator, database resilience |
+| Optional examples | FastAPI, RabbitMQ workers, AI agent orchestrator, database resilience, Node.js |
 | CI + security | Structure, catalog drift, agent suite, tests, CodeQL, SBOM, release provenance |
+
+## Install the CLI
+
+The CLI is a zero-dependency package in this repository:
+
+```bash
+python -m pip install .
+production-engineering version
+production-engineering roles
+```
+
+Or run it without installing:
+
+```bash
+python -m pe_cli version
+```
+
+Python 3.11+ is required. The CLI never calls the network. Full command
+reference: [docs/cli.md](docs/cli.md).
 
 ## Topic Catalog and Search
 
@@ -81,18 +105,31 @@ conservative:
 - `review_status: needs-review`, `reviewed_at: null` — no per-topic review recorded
 - `primary_sources: []` — empty until sources are independently verified
 
-Search it offline:
+Search and filter offline:
 
 ```bash
+# Keyword search
+python -m pe_cli search "rate limit"
+
+# Filter by exact catalog role or category
+python -m pe_cli list --role sre --category C
+
+# Inspect one topic (metadata plus the full Markdown body)
+python -m pe_cli show 14
+
+# JSON for scripts
+python -m pe_cli search idempotency --json --limit 5
+
+# Legacy v2.0 interface still works
 python scripts/search_topics.py "rate limit"
-python scripts/search_topics.py --role sre --category C
-python scripts/search_topics.py idempotency --json
 ```
 
-Or search the Markdown directly:
+Export the catalog for dashboards or docs:
 
 ```bash
-grep -ril "idempotency" .agents/skills/production-engineering/topics
+python -m pe_cli export --format json --output catalog.json
+python -m pe_cli export --format markdown --bundle security
+python -m pe_cli export --format csv --category J
 ```
 
 Full catalog: [docs/topic-catalog.md](docs/topic-catalog.md) ·
@@ -101,24 +138,29 @@ JSON: [docs/topic-catalog.json](docs/topic-catalog.json).
 
 ## Role Bundles
 
-Start with the function closest to your work, then narrow to 2–4 topics:
+Bundles are curated **starting points**, not reading assignments. Narrow to 2–4
+topics for the task at hand.
 
-| Role | Bundle |
-|---|---|
-| Backend service engineer | [Backend bundle](docs/role-bundles.md#backend-service-engineer) |
-| SRE / on-call | [SRE bundle](docs/role-bundles.md#sre--on-call) |
-| Platform / DevOps | [Platform bundle](docs/role-bundles.md#platform--devops) |
-| Database engineer | [Database bundle](docs/role-bundles.md#database-engineer) |
-| Security engineer | [Security bundle](docs/role-bundles.md#security-engineer) |
-| Performance engineer | [Performance bundle](docs/role-bundles.md#performance-engineer) |
-| Network engineer | [Network bundle](docs/role-bundles.md#network-engineer) |
-| Incident commander / manager | [Incident bundle](docs/role-bundles.md#incident-commander--engineering-manager) |
-| AI / LLM application builder | [LLM bundle](docs/role-bundles.md#ai--llm-application-builder) |
+| Role | CLI | Bundle |
+|---|---|---|
+| Backend service engineer | `roles --role backend` | [Backend](docs/role-bundles.md#backend-service-engineer) |
+| SRE / on-call | `roles --role sre` | [SRE](docs/role-bundles.md#sre--on-call) |
+| Platform / DevOps | `roles --role platform` | [Platform](docs/role-bundles.md#platform--devops) |
+| Database engineer | `roles --role database` | [Database](docs/role-bundles.md#database-engineer) |
+| Security engineer | `roles --role security` | [Security](docs/role-bundles.md#security-engineer) |
+| Performance engineer | `roles --role performance` | [Performance](docs/role-bundles.md#performance-engineer) |
+| Network engineer | `roles --role network` | [Network](docs/role-bundles.md#network-engineer) |
+| Incident commander / manager | `roles --role incident` | [Incident](docs/role-bundles.md#incident-commander--engineering-manager) |
+| AI / LLM application builder | `roles --role ai` | [LLM](docs/role-bundles.md#ai--llm-application-builder) |
+
+```bash
+python -m pe_cli roles                    # list bundles and counts
+python -m pe_cli roles --role incident    # show the selected topics
+```
 
 ## Validation CLI Quick Start
 
-The repository ships a small, dependency-free validation CLI. It works offline
-except where a test installs example packages.
+The repository ships offline validators for the library and for a release:
 
 ```bash
 # Structure and numbering (111 topics, 24 sections each)
@@ -128,6 +170,11 @@ python scripts/validate_skills.py
 # Generated docs must match the source of truth
 python scripts/generate_topic_index.py --check
 python scripts/generate_topic_catalog.py --check
+
+# Full release gate (blocking vs warning categories)
+python scripts/validate_release.py \
+  --output reports/release-validation.json \
+  --markdown reports/release-validation.md
 
 # Tests (install pytest first)
 python -m pip install "pytest>=8,<9"
@@ -191,7 +238,8 @@ Full details and caveats: [docs/installation.md](docs/installation.md) and
 
 ```bash
 cd production-engineering
-git pull --ff-only
+git fetch --tags
+git checkout v2.1.0
 ```
 
 If you copied the skill into an agent directory, re-copy it after upgrading:
@@ -201,11 +249,11 @@ rm -rf ~/.claude/skills/production-engineering
 cp -r .agents/skills/production-engineering ~/.claude/skills/
 ```
 
-Pin to a release tag when reproducibility matters:
+The v2.1.0 upgrade is additive: topic IDs and catalog field names are
+unchanged. Reinstall the CLI if you used `pip install .`:
 
 ```bash
-git fetch --tags
-git checkout v2.0.0        # latest tagged release
+python -m pip install --upgrade .
 ```
 
 Check [CHANGELOG.md](CHANGELOG.md) before jumping versions. The topic IDs are
@@ -214,25 +262,41 @@ stable; a catalog or documentation change does not renumber topics.
 ## Release Verification
 
 Release artifacts are built by [`.github/workflows/release.yml`](.github/workflows/release.yml)
-from a tag and include a ZIP bundle, an SPDX JSON SBOM, and `SHA256SUMS`.
-The tagging and verification procedure is documented in
-[docs/releasing.md](docs/releasing.md).
+from a tag and include:
+
+- `production-engineering-vX.Y.Z.zip` — filtered bundle (no tests/caches/credentials)
+- `release-manifest.json` — source commit, build time, topic count, payload and ZIP SHA-256, validation status
+- `release-validation.json` / `.md` — release-gate report
+- `sbom.spdx.json` — SPDX JSON software bill of materials
+- `SHA256SUMS` — checksums for every published asset
+- `RELEASE_NOTES.md` — changelog, verification, and upgrade instructions
 
 ```bash
-# 1. Verify checksums
+mkdir -p /tmp/verify-v2.1.0 && cd /tmp/verify-v2.1.0
+gh release download v2.1.0 \
+  --repo ghanendrasahu/production-engineering --dir .
 sha256sum -c SHA256SUMS
 
-# 2. Verify build provenance (GitHub CLI)
-gh attestation verify production-engineering-v2.0.0.zip \
+gh attestation verify production-engineering-v2.1.0.zip \
   --repo ghanendrasahu/production-engineering
 
-# 3. Inspect the SBOM (any SPDX viewer or jq)
+python - <<'PY'
+import hashlib, json
+manifest = json.load(open("release-manifest.json"))
+digest = hashlib.sha256(open("production-engineering-v2.1.0.zip", "rb").read()).hexdigest()
+assert manifest["artifact_sha256"] == digest
+print("manifest digest matches ZIP")
+PY
+
 jq '.packages | length' sbom.spdx.json
+unzip -l production-engineering-v2.1.0.zip | head
 ```
 
-If attestations are unavailable in your environment (for example, a private
-mirror without GitHub Advanced Security), use the checksums and the recorded
-workflow run. The limitation is documented in [SECURITY.md](SECURITY.md).
+A checksum match proves integrity, not correctness. Attestation verification
+proves which workflow and tag built the asset. If attestations are unavailable
+in your environment (for example, a private mirror without the required
+permissions), use the checksums and the recorded workflow run; the limitation
+is documented in [SECURITY.md](SECURITY.md).
 
 ## Usage Examples
 
@@ -282,21 +346,22 @@ better**.
 ├── references/              # 15 deep references
 ├── workflows/               # 6 playbooks
 └── templates/               # ADR, design doc, incident report, readiness checklist
-docs/                        # catalog, index, role bundles, agents, review matrix, policy, release runbook
-examples/                    # FastAPI, RabbitMQ workers, AI agent orchestrator, DB resilience
-scripts/                      # validation, catalog, search, agent suite, link checker
-tests/                       # pytest suite (structure, catalog, links, agents, examples)
+pe_cli/                      # zero-dependency offline CLI (list/search/show/export/validate/roles)
+docs/                        # catalog, CLI, index, role bundles, agents, review, source verification
+examples/                    # FastAPI, RabbitMQ, AI agent, DB resilience, Node.js
+scripts/                      # validation, catalog, search, agent suite, links, release tooling
+tests/                       # pytest suite (structure, catalog, CLI, links, agents, release, examples)
 .github/workflows/            # validate, CodeQL, dependency review, SBOM, scan, release, links
-audit/                       # v2.0.0 hardening audit
+audit/                       # v2.0.0 and v2.1.0 audit records
 ```
 
 ## Security and Supply Chain
 
-- **No credentials in the tree.** Tests fail CI if a credential-like pattern appears.
+- **No credentials in the tree.** Tests and the release gate fail on credential-like patterns.
 - **Least-privilege workflows.** Each workflow declares only the permissions it needs.
 - **Pinned dependencies.** Actions use full commit SHAs; example images use tag + digest.
 - **Static analysis and review.** CodeQL for Python; dependency review on pull requests.
-- **Release integrity.** SBOM, SHA-256 checksums, and build provenance attestations.
+- **Release integrity.** Filtered bundle, manifest, SBOM, SHA-256 checksums, and build provenance attestations.
 - **Honest limitations.** Some controls require repository settings (code scanning,
   dependency graph, attestations) that a mirror may not have. See [SECURITY.md](SECURITY.md).
 - **Dependency policy:** [docs/dependency-policy.md](docs/dependency-policy.md).
@@ -313,7 +378,10 @@ Report vulnerabilities privately via [SECURITY.md](SECURITY.md), never a public 
 | `external-link-check.yml` | weekly, relevant pushes/PRs | ❌ warn-only |
 | `container-scan.yml` | example changes, weekly | advisory scan |
 | `sbom.yml` | release published, manual | advisory artifact |
-| `release.yml` | `v*` tags | release publication |
+| `release.yml` | SemVer `v*.*.*` tags | release publication |
+
+`validate.yml` includes the Python 3.11/3.12 matrix, release validation, Node
+tests and image build, live RabbitMQ integration, and live Postgres integration.
 
 Required branch-protection checks remain
 `Topic coverage + skill structure` and
@@ -328,23 +396,32 @@ python -m pip install "pytest>=8,<9"
 python scripts/check_topic_coverage.py    # 111/111 expected
 python scripts/validate_skills.py         # 0 problems expected
 python scripts/generate_topic_catalog.py --check
+python scripts/validate_release.py
 pytest tests/ -q
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) ·
-[SUPPORT.md](SUPPORT.md) · issue templates · [discussions](https://github.com/ghanendrasahu/production-engineering/discussions).
+[SUPPORT.md](SUPPORT.md) · [MAINTAINERS.md](MAINTAINERS.md) ·
+[docs/triage.md](docs/triage.md) · issue templates ·
+[discussions](https://github.com/ghanendrasahu/production-engineering/discussions).
 
 ## Roadmap
 
-- **v1.2.0** — previous release: governance, live Docker CI, review matrix, DB resilience example.
-- **v2.0.0** — current release: machine-readable catalog, agent compatibility suite,
-  external-link reporting, security/supply-chain workflows, CI quality, documentation
-  hardening, example improvements. See [audit/v2.0.0-audit.md](audit/v2.0.0-audit.md).
-- **Later** — new topics via the proposal process, localization, community bundles.
+- **v2.1.0** — current release: offline CLI, release validator/manifest,
+  filtered artifacts, Node.js example, live Postgres CI, community docs,
+  source-verification and localization preparation.
+  See [audit/v2.1.0-audit.md](audit/v2.1.0-audit.md).
+- **v2.0.0** — previous release: machine-readable catalog, agent compatibility
+  suite, external-link reporting, security/supply-chain workflows, CI quality,
+  documentation hardening, example improvements.
+  See [audit/v2.0.0-audit.md](audit/v2.0.0-audit.md).
+- **Later** — independent source review (#14), localization (#15), additional
+  language ports (#16), case studies from real submissions (#18). See
+  [ROADMAP.md](ROADMAP.md).
 
 ## Version and Changelog
 
-Current tagged release: **v2.0.0** — see [CHANGELOG.md](CHANGELOG.md),
+Current tagged release: **v2.1.0** — see [CHANGELOG.md](CHANGELOG.md),
 [releases](https://github.com/ghanendrasahu/production-engineering/releases), and
 [docs/releasing.md](docs/releasing.md) for the versioning policy.
 

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "production-engineering-skill"
+version = "2.1.0"
+description = "Offline topic discovery, validation, and release tooling for the production-engineering skill"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "ghanendrasahu" }]
+dependencies = []
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+]
+
+[project.scripts]
+production-engineering = "pe_cli.cli:main"
+
+[tool.setuptools]
+packages = ["pe_cli"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -2,6 +2,89 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] — 2026-12-09
+
+> Release engineering and offline tooling release. No topic IDs, titles, slugs,
+> categories, or catalog field names were renamed or renumbered from 2.0.0.
+
+### Added
+
+- **Offline CLI** — `pe_cli/` with `list`, `search`, `show`, `export`,
+  `validate`, `roles`, and `version`; JSON, Markdown, and CSV export; console
+  entry point `production-engineering`; no third-party dependencies. The
+  legacy `scripts/search_topics.py` interface remains as a wrapper.
+- **Release validator** — `scripts/validate_release.py` checks topic count and
+  numbering, skill structure, generated index/catalog drift, relative links,
+  secrets, machine-local paths, version metadata, and release-workflow
+  guardrails. Blocking findings and warnings are reported separately in
+  human-readable, JSON, and Markdown forms. Tests cover each category.
+- **Filtered release bundle** — `scripts/build_release_bundle.py` excludes
+  tests, caches, credentials, local databases, and build output; adds an
+  in-ZIP manifest and a sidecar manifest with source commit, build timestamp,
+  topic count, payload digest, final ZIP SHA-256, and validation status.
+- **Changelog-driven release notes** — `scripts/release_notes.py` includes
+  verification and upgrade instructions instead of GitHub-generated notes.
+- **Node.js example port** — `examples/node-service/` implements health,
+  readiness, metrics, idempotency, request limits, structured logs, timeouts,
+  graceful shutdown, a zero-dependency test suite, and a digest-pinned
+  non-root Dockerfile.
+- **Live Postgres CI job** — `Postgres integration (docker compose)` runs the
+  database-resilience proofs against the compose stack.
+- **Community and maintenance files** — `MAINTAINERS.md`, `CODEOWNERS`,
+  `ROADMAP.md`, triage guidance, release checklist, v2 issue/PR templates, and
+  label configuration.
+- **Review and localization preparation** — `docs/source-verification.md`,
+  `docs/source-review-backlog.md`, synthetic training case studies,
+  translation workflow/style guide/glossary, and locale-ready structure.
+
+### Changed
+
+- **Release workflow** now validates the tagged tree before building, produces
+  a filtered bundle, manifest, validation report, SPDX SBOM, changelog notes,
+  and checksums, attests every published asset, and publishes with
+  `--notes-file`. It still refuses tags that are not SemVer or not ancestors
+  of `main`.
+- **FastAPI example** adds a per-request deadline (504), Docker packaging with
+  a read-only root filesystem, non-root user, dropped capabilities, healthcheck,
+  and documented environment settings.
+- **RabbitMQ example** adds a thread-safe producer channel, readiness endpoint,
+  bounded exponential connection retries, poison-message handling, delivery
+  backoff, graceful SIGTERM/SIGINT drain, and documented capacity assumptions.
+- **AI agent example** adds default-deny tool dispatch, argument size limits,
+  per-tool deadlines, post-charge budget checks, tool-call budgets, JSONL audit
+  events with redaction, and duplicate-result replay.
+- **Database example** adds deterministic schema reset, `DATABASE_DSN`, bounded
+  startup backoff, and `--teardown`.
+- **Dependency updates incorporated** — FastAPI 0.165.2, Uvicorn 0.55.0,
+  Pika 1.5.1, pydantic-settings 2.16.4, psycopg 3.3.9, Python 3.13-slim example
+  base image.
+- **CI** adds release validation, Node tests and image build, a live Postgres
+  job, CLI coverage, and a 75% coverage floor while preserving the required
+  job names and the RabbitMQ integration job.
+
+### Security
+
+- Release assets include a manifest with payload and final ZIP SHA-256 values,
+  `SHA256SUMS`, an SPDX SBOM, and build-provenance attestations.
+- Example containers run as non-root where possible, drop capabilities, use
+  read-only root filesystems (application containers), and keep published
+  ports bound to `127.0.0.1`.
+- Credential scanning and machine-local path checks are part of the release
+  gate.
+
+### Not Verified in This Change
+
+- No live OpenCode, Claude Code, or Codex session was run for this release;
+  the agent suite remains offline structural/behavioral verification and the
+  report must not be read as runtime proof.
+- External links are checked for reachability by a warn-only workflow; a 200
+  response is not a fact-check.
+- All 111 topics remain `review_status: needs-review` with empty
+  `primary_sources`; no independent human review is claimed.
+- Case studies are synthetic training examples, not real incidents.
+- Local Docker was unavailable in the implementation environment; Docker and
+  Postgres jobs are verified by GitHub-hosted CI, not on the author's machine.
+
 ## [2.0.0] — 2026-12-09
 
 > Released from `v2.0.0`; artifacts are built and attested by `.github/workflows/release.yml`.

@@ -1,7 +1,7 @@
 # Agent Compatibility — Test Results
 
-Generated: 2026-12-09T18:40:56+00:00  
-Tested commit: `69d198ec02a5420e5f219602d3da11c07adab86c` (working tree had uncommitted changes)
+Generated: 2026-12-09T21:27:24+00:00  
+Tested commit: `5195e8150de21c9ee124449f6c66339c691d8cf8`
 
 Mode: offline (structural + behavioral); runtime only when explicitly recorded.
 
@@ -51,7 +51,7 @@ Summary: pass 1 · partial 3 · manual 2 · checks failed 0/29.
 | skill_manifest | structural | pass | SKILL.md |
 | manifest_frontmatter | structural | pass |  |
 | manifest_name_matches_directory | structural | pass | production-engineering |
-| manifest_description_size | structural | pass | 574 chars |
+| manifest_description_size | structural | pass | 572 chars |
 | topics_111 | structural | pass | 111 files |
 | topic_numbering | structural | pass |  |
 | topic_index_complete | structural | pass |  |

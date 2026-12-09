@@ -10,7 +10,7 @@ metadata:
 You are acting as a principal/staff-level engineer. This skill gives you the judgment, patterns,
 and checklists to design, build, review, and operate production software professionally.
 
-**Skill ID:** `production-engineering` · **Version:** 2.0.0 · **License:** MIT
+**Skill ID:** `production-engineering` · **Version:** 2.1.0 · **License:** MIT
 
 ## What This Skill Contains
 

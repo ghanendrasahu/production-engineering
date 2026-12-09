@@ -2,7 +2,7 @@
 
 Minimal agent loop demonstrating the guardrails from `references/ai-engineering.md`: hard budgets, idempotent tool calls, structured decisions, kill switch, and full observability hooks.
 
-Not runnable against a real LLM out of the box (you provide `LLM_API_KEY`); the loop, budgets, and policy gates run against any provider — see `agent.py`.
+Not runnable against a real LLM out of the box (you provide `LLM_API_KEY`); the loop, budgets, and policy gates run against any provider — see `agent.py`. The test suite uses a scripted stub LLM and does not call a model provider.
 
 ## The pattern in 30 seconds
 
@@ -22,6 +22,28 @@ user task → orchestrator → [ LLM decides next action (Pydantic-structured) ]
 ## Map to topics
 
 `#44 Backpressure` (admission control) · `#14 Idempotency` (tools) · `#11 Timeouts` (per-step deadlines) · `#10 Circuit Breakers` (provider) · `#60 Distributed Tracing` (one trace per run) · `#51 Feature Flags` (kill switch per agent/tool) · `#111 Postmortems` (agent incidents are incidents)
+
+## Implemented guardrails
+
+- **Default-deny tools.** `ToolExecutor` only dispatches tools explicitly
+  registered and allowed; unknown or unlisted tools raise `ToolDenied`.
+- **Bounded tool execution.** Each tool runs in a worker thread with
+  `asyncio.wait_for`; `ToolTimeout` is raised on expiry. Arguments are capped
+  (`max_args_bytes`) before dispatch.
+- **Approval gates.** `send_email`, `charge_card`, `delete_records`, and
+  `deploy` require `human_approve`; the demo only approves when
+  `AGENT_AUTO_APPROVE=1` (never set that in production).
+- **Budgets before dispatch.** Step, wall-time, token, cost, and tool-call
+  budgets are checked before the next decision; token/cost overspend is
+  re-checked after the LLM charge and before the tool runs.
+- **Audit log.** `AuditLog` emits JSONL events for run start, decisions,
+  blocked actions, tool results, and finish. Sensitive keys are redacted.
+- **Idempotent tools.** The cache key is
+  `(run_id, step, tool, canonical_json(args))`; a duplicate returns the stored
+  result instead of re-executing.
+- **Kill switch.** `KILL_SWITCH["halted"]` stops new runs and is checked before
+  every decision. Production should use a feature-flag store and cancel
+  in-flight provider calls.
 
 ## Production checklist for agents (from the skill)
 

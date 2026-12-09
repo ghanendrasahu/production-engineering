@@ -24,8 +24,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Syntax-check scripts
-        run: python -m py_compile scripts/*.py
+      - name: Syntax-check scripts and CLI
+        run: python -m py_compile scripts/*.py pe_cli/*.py
 
       - name: Topic coverage (111 unique topics, numbering 1..111)
         run: python scripts/check_topic_coverage.py
@@ -38,6 +38,13 @@ jobs:
 
       - name: Topic catalog drift check
         run: python scripts/generate_topic_catalog.py --check
+
+      - name: Release validation report
+        run: |
+          mkdir -p reports
+          python scripts/validate_release.py \
+            --output reports/release-validation.json \
+            --markdown reports/release-validation.md
 
       - name: Unit tests
         run: |
@@ -88,8 +95,9 @@ jobs:
           mkdir -p reports
           pytest tests/ -q \
             --cov=scripts \
+            --cov=pe_cli \
             --cov-report=term-missing \
-            --cov-fail-under=65 \
+            --cov-fail-under=75 \
             --junitxml="reports/junit-${{ matrix.python-version }}.xml" \
             --json-report \
             --json-report-file="reports/pytest-${{ matrix.python-version }}.json"
@@ -122,6 +130,66 @@ jobs:
 
       - name: Example tests
         run: pytest tests/test_examples.py -q
+
+  node-example:
+    name: Node example (node:test + Docker build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
+
+      - name: Tests (no npm install; zero dependencies)
+        working-directory: examples/node-service
+        run: node --test test/server.test.js
+
+      - name: Build image
+        run: docker build -t production-engineering-node-example:ci examples/node-service
+
+  database-integration:
+    name: Postgres integration (docker compose)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Start Postgres
+        run: |
+          set -euo pipefail
+          cd examples/database-resilience
+          docker compose up -d
+          for i in $(seq 1 30); do
+            if docker compose exec -T postgres pg_isready -U app -d appdb; then
+              echo "postgres ready after ${i} poll(s)"; exit 0
+            fi
+            sleep 2
+          done
+          echo "postgres never became ready"; exit 1
+
+      - name: Install client and run live proofs
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r examples/database-resilience/requirements.txt
+          python examples/database-resilience/resilience_demo.py --teardown
+
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          cd examples/database-resilience
+          docker compose logs postgres || true
+
+      - name: Clean up
+        if: always()
+        run: |
+          cd examples/database-resilience
+          docker compose down -v || true
 
   examples-integration:
     name: RabbitMQ integration (docker compose)
