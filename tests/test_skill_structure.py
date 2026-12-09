@@ -66,6 +66,7 @@ def test_docs_examples_scripts_present():
         "docs/installation.md",
         "docs/faq.md",
         "docs/dependency-policy.md",
+        "docs/releasing.md",
         "audit/v2.0.0-audit.md",
     ]:
         assert (REPO / rel).exists(), f"missing {rel}"

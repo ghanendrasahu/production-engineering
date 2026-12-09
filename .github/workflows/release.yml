@@ -28,12 +28,32 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Verify SemVer tag and main ancestry
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$ ]]; then
+            echo "::error::Tag '$tag' is not SemVer (expected vMAJOR.MINOR.PATCH[-PRERELEASE])"
+            exit 1
+          fi
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then
+            echo "::error::Tag commit is not an ancestor of main"
+            exit 1
+          fi
+
       - name: Validate the tagged tree
         run: |
           python scripts/check_topic_coverage.py
           python scripts/validate_skills.py
           python scripts/generate_topic_index.py --check
           python scripts/generate_topic_catalog.py --check
+
+      - name: Run the test suite
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "pytest>=8,<9"
+          pytest tests/ -q
 
       - name: Build release bundle
         run: |
@@ -73,10 +93,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          extra=()
+          case "$GITHUB_REF_NAME" in
+            *-*) extra+=(--prerelease) ;;
+          esac
           gh release create "$GITHUB_REF_NAME" dist/* \
             --verify-tag \
             --title "$GITHUB_REF_NAME" \
-            --generate-notes
+            --generate-notes \
+            "${extra[@]}"
 
       - name: Upload release assets as workflow artifact
         if: always()
