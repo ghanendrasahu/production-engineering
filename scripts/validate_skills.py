@@ -82,9 +82,14 @@ def md_files():
 def main() -> int:
     problems = []
 
+    def sanitize_problem_message(msg: str) -> str:
+        if ": possible " in msg:
+            return "secret-scan finding detected (details redacted)"
+        return msg
+
     def check(cond, msg):
         if not cond:
-            problems.append(msg)
+            problems.append(sanitize_problem_message(msg))
 
     # --- 1. topic file naming and content
     topic_files = sorted(TOPICS.glob("*.md"))
