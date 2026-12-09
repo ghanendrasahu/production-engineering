@@ -2,9 +2,9 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] — v2.0.0 hardening (2026-12-09)
+## [2.0.0] — 2026-12-09
 
-> Branch work only. No `v2.0.0` tag is claimed until the release workflow runs.
+> Released from `v2.0.0`; artifacts are built and attested by `.github/workflows/release.yml`.
 
 ### Added
 
@@ -40,7 +40,10 @@ All notable changes to this project are documented here. The format is based on 
 ### Not Verified in This Change
 
 - No live agent runtime session was executed; native agents remain `partial`
-- Release workflow, attestations, CodeQL results, and Trivy results were not executed in this environment
+- Release workflow and build-provenance attestations run only for a `v*` tag;
+  development CI does not exercise them
+- CodeQL and Trivy findings are advisory; results are visible in the PR #28
+  checks and summarized in `audit/v2.0.0-audit.md`
 - Workstreams 1–3 of the original brief were not supplied and are tracked as follow-up
 
 ## [1.2.0] — 2026-11-09

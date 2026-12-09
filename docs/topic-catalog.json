@@ -722,7 +722,7 @@
     "primary_sources": [],
     "reviewed_at": null,
     "review_status": "needs-review",
-    "summary": "Flow control that propagates demand signals upstream so producers stop overwhelming consumers â€” the opposite of unbounded queueing that hides overload until collapse."
+    "summary": "Flow control that propagates demand signals upstream so producers stop overwhelming consumers — the opposite of unbounded queueing that hides overload until collapse."
   },
   {
     "id": 45,
@@ -1320,7 +1320,7 @@
     "primary_sources": [],
     "reviewed_at": null,
     "review_status": "needs-review",
-    "summary": "Server-Side Request Forgery â€” tricking the server into making HTTP requests to destinations of the attacker's choosing: cloud metadata endpoints (169.254.169.254), internal services, or arbitrary external hosts."
+    "summary": "Server-Side Request Forgery — tricking the server into making HTTP requests to destinations of the attacker's choosing: cloud metadata endpoints (169.254.169.254), internal services, or arbitrary external hosts."
   },
   {
     "id": 81,

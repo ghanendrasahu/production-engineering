@@ -22,9 +22,10 @@ incident management.
 
 ---
 
-> **Release status:** the v2.0.0 hardening work described here is on the
-> `feat/v2.0.0-hardening` branch. **v1.2.0 is the latest tagged release.** No
-> v2.0.0 tag is claimed until the release workflow produces one.
+> **Release status:** v2.0.0 is the current release. It was cut from `main`
+> and published by the release workflow, which produces the bundle, SBOM,
+> checksums, and build-provenance attestation. See
+> [docs/releasing.md](docs/releasing.md) for the release process.
 
 ## Why This Exists
 
@@ -204,7 +205,7 @@ Pin to a release tag when reproducibility matters:
 
 ```bash
 git fetch --tags
-git checkout v1.2.0        # latest tagged release
+git checkout v2.0.0        # latest tagged release
 ```
 
 Check [CHANGELOG.md](CHANGELOG.md) before jumping versions. The topic IDs are
@@ -214,6 +215,8 @@ stable; a catalog or documentation change does not renumber topics.
 
 Release artifacts are built by [`.github/workflows/release.yml`](.github/workflows/release.yml)
 from a tag and include a ZIP bundle, an SPDX JSON SBOM, and `SHA256SUMS`.
+The tagging and verification procedure is documented in
+[docs/releasing.md](docs/releasing.md).
 
 ```bash
 # 1. Verify checksums
@@ -279,7 +282,7 @@ better**.
 ├── references/              # 15 deep references
 ├── workflows/               # 6 playbooks
 └── templates/               # ADR, design doc, incident report, readiness checklist
-docs/                        # catalog, index, role bundles, agents, review matrix, policy
+docs/                        # catalog, index, role bundles, agents, review matrix, policy, release runbook
 examples/                    # FastAPI, RabbitMQ workers, AI agent orchestrator, DB resilience
 scripts/                      # validation, catalog, search, agent suite, link checker
 tests/                       # pytest suite (structure, catalog, links, agents, examples)
@@ -333,17 +336,17 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.m
 
 ## Roadmap
 
-- **v1.2.0** — latest tagged release: governance, live Docker CI, review matrix, DB resilience example.
-- **v2.0.0 (in progress)** — machine-readable catalog, agent compatibility suite,
+- **v1.2.0** — previous release: governance, live Docker CI, review matrix, DB resilience example.
+- **v2.0.0** — current release: machine-readable catalog, agent compatibility suite,
   external-link reporting, security/supply-chain workflows, CI quality, documentation
   hardening, example improvements. See [audit/v2.0.0-audit.md](audit/v2.0.0-audit.md).
 - **Later** — new topics via the proposal process, localization, community bundles.
 
 ## Version and Changelog
 
-Current tagged release: **v1.2.0** — see [CHANGELOG.md](CHANGELOG.md) and
-[releases](https://github.com/ghanendrasahu/production-engineering/releases).
-The v2.0.0 work is unreleased until a `v2.0.0` tag exists.
+Current tagged release: **v2.0.0** — see [CHANGELOG.md](CHANGELOG.md),
+[releases](https://github.com/ghanendrasahu/production-engineering/releases), and
+[docs/releasing.md](docs/releasing.md) for the versioning policy.
 
 ## License
 
