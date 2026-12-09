@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite+aiosqlite:///./example.db"
     max_inflight: int = 16
     readiness_timeout_s: float = 1.0
+    request_timeout_s: float = 5.0
     max_request_bytes: int = 1_048_576
 
 
@@ -102,13 +103,30 @@ async def observe(request: Request, call_next):
         path=request.url.path,
         method=request.method,
     )
-    response = await call_next(request)
+    try:
+        response = await asyncio.wait_for(
+            call_next(request), timeout=settings.request_timeout_s
+        )
+    except asyncio.TimeoutError:
+        response = JSONResponse(
+            status_code=504,
+            content={"detail": "request deadline exceeded"},
+            headers={"X-Request-Id": trace_id},
+        )
+        log.warning(
+            "request_timeout",
+            trace_id=trace_id,
+            path=request.url.path,
+            timeout_s=settings.request_timeout_s,
+        )
     dur = time.perf_counter() - start
 
     # Use the resolved route template, not the raw path, to keep metric label
     # cardinality bounded (raw paths contain IDs and user input).
     route = request.scope.get("route")
-    route_path = getattr(route, "path", request.url.path)
+    route_path = (
+        "<timeout>" if response.status_code == 504 else getattr(route, "path", request.url.path)
+    )
     LATENCY.labels(route=route_path).observe(dur)
     REQUESTS.labels(route=route_path, status=response.status_code).inc()
     response.headers["X-Request-Id"] = trace_id

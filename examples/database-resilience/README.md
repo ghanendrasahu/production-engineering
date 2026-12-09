@@ -26,8 +26,13 @@ cd examples/database-resilience
 docker compose up -d
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python resilience_demo.py
+python resilience_demo.py                 # keep tables for inspection
+python resilience_demo.py --teardown      # drop demo tables after the run
 ```
+
+The demo recreates both tables from scratch on every run. Override the
+connection with `DATABASE_DSN` if your local Postgres uses different values.
+`DB_READY_ATTEMPTS` and `DB_MAX_BACKOFF_S` bound startup retries.
 
 Expected tail:
 
@@ -45,6 +50,14 @@ RESULT: ALL PASS
 2. **Run `SELECT pg_sleep(10)`** → aborted at 3s by server-side `statement_timeout`.
 3. **Two shells, inverted row-lock order** → one sees `40P01 deadlock detected`; victim retries; both finish.
 4. **Replay any committed write** → zero rows changed — the shape of a safe retry story.
+
+## CI Proof
+
+The `Postgres integration (docker compose)` job in
+`.github/workflows/validate.yml` starts this compose stack, waits for
+`pg_isready`, installs the pinned psycopg requirement, and runs
+`python resilience_demo.py --teardown`. It is an actual live proof, not a
+static check.
 
 ## Security Notes
 
