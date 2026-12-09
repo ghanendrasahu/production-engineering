@@ -1,0 +1,9 @@
+# Ownership — keep in sync with MAINTAINERS.md
+# These paths require maintainer review. Root-level maintainer files and
+# release plumbing are owned by the project lead.
+*               @ghanendrasahu
+/.github/       @ghanendrasahu
+/scripts/       @ghanendrasahu
+/docs/releasing.md @ghanendrasahu
+/SECURITY.md    @ghanendrasahu
+/audit/         @ghanendrasahu
