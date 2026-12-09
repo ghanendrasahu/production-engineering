@@ -43,19 +43,16 @@ REQUIRED_SECTIONS = [
     "## 24. Further reading and authoritative references",
 ]
 
+# Credential-like patterns. Labels are intentionally not derived from the
+# regex objects: the scanner reports only the file and a generic finding so a
+# match is never echoed into logs.
 SECRET_PATTERNS = [
-    (re.compile(r"sk-[A-Za-z0-9]{20,}"), "OpenAI-style key"),
-    (re.compile(r"AKIA[0-9A-Z]{16}"), "AWS access key id"),
-    (re.compile(r"ghp_[A-Za-z0-9]{30,}"), "GitHub personal access token"),
-    (re.compile(r"gho_[A-Za-z0-9]{30,}"), "GitHub OAuth token"),
-    (
-        re.compile(r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----"),
-        "private key block",
-    ),
-    (
-        re.compile(r"(?<![\w.])password\s*[:=]\s*['\"][^'\"]{8,}", re.I),
-        "hardcoded password",
-    ),
+    re.compile(r"sk-[A-Za-z0-9]{20,}"),  # OpenAI-style key
+    re.compile(r"AKIA[0-9A-Z]{16}"),  # AWS access key id
+    re.compile(r"ghp_[A-Za-z0-9]{30,}"),  # GitHub personal access token
+    re.compile(r"gho_[A-Za-z0-9]{30,}"),  # GitHub OAuth token
+    re.compile(r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----"),  # private key
+    re.compile(r"(?<![\w.])password\s*[:=]\s*['\"][^'\"]{8,}", re.I),
 ]
 
 PLACEHOLDER = re.compile(r"\b(TODO|TBD|FIXME|XXX\b|lorem ipsum)", re.I)
@@ -144,8 +141,11 @@ def main() -> int:
         ):
             continue
         text = p.read_text(encoding="utf-8", errors="ignore")
-        for pattern, label in SECRET_PATTERNS:
-            check(not pattern.search(text), f"{p.relative_to(REPO)}: possible {label}")
+        for pattern in SECRET_PATTERNS:
+            if pattern.search(text):
+                problems.append(
+                    f"{p.relative_to(REPO)}: credential-like pattern detected"
+                )
 
     print(f"files scanned; problems: {len(problems)}")
     for p in problems:
