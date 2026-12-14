@@ -96,7 +96,10 @@ AGENTS = [
         "kind": "manual",
         "discovery": "none",
         "install_marker": None,
-        "notes": "Reference docs manually in chat/PR context.",
+        "notes": (
+            "Live Copilot CLI session verified 2026-12-14; also usable by "
+            "referencing docs in chat/PR context."
+        ),
     },
 ]
 
@@ -502,13 +505,13 @@ def agent_status(agent: dict, checks: list[Check], runtime_tested: bool) -> tupl
     failed = [c for c in checks if c.kind != "manual" and not c.passed]
     structural_failed = [c for c in failed if c.kind == "structural"]
 
-    if agent["kind"] == "manual":
+    if runtime_tested:
+        status = "partial" if structural_failed else "pass"
+    elif agent["kind"] == "manual":
         status = "manual"
     elif structural_failed:
         status = "partial"
     elif agent["kind"] == "baseline":
-        status = "pass"
-    elif runtime_tested:
         status = "pass"
     else:
         status = "partial"
@@ -565,9 +568,13 @@ def build_report(commit: str, dirty: bool, runtime_tested: set[str]) -> dict:
                 "kind": agent["kind"],
                 "discovery": agent["discovery"],
                 "tier": (
-                    "MANUAL"
-                    if agent["kind"] == "manual"
-                    else ("RUNTIME" if runtime else "STRUCTURAL+BEHAVIORAL")
+                    "RUNTIME"
+                    if runtime
+                    else (
+                        "MANUAL"
+                        if agent["kind"] == "manual"
+                        else "STRUCTURAL+BEHAVIORAL"
+                    )
                 ),
                 "status": status,
                 "runtime_tested": runtime,

@@ -15,6 +15,14 @@ patterns from the topics without mistaking a story for a measurement.
 | 2 | [Webhook redeliveries charge a card twice](02-webhook-double-charge.md) | Idempotency, outbox, DLQ, reconciliation |
 | 3 | [A poison message stalls the queue](03-poison-message-stall.md) | Retries/backoff, delivery limits, worker isolation |
 
+## Disposition
+
+All case studies currently published here are synthetic training material. Real,
+anonymized submissions are solicited through issue #18 and will be added only
+after verification: the analysis must be blameless, and the write-up must not
+contain customer-identifying details. Until such submissions are verified, the
+synthetic cases remain clearly labeled as training material.
+
 ## How to use
 
 For each case: read the symptom, write your first three diagnostic steps and

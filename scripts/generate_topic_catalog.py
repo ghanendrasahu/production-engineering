@@ -15,6 +15,9 @@ independently reviewed is deliberately conservative:
     reviewed_at    null            (no per-topic review recorded)
     primary_sources []             (empty until independently verified)
 
+Topics listed in REVIEWED_TOPICS use their recorded review metadata instead;
+every other topic keeps the defaults above.
+
 Usage:
     python scripts/generate_topic_catalog.py            # write JSON + Markdown
     python scripts/generate_topic_catalog.py --check    # fail if either is stale
@@ -80,10 +83,203 @@ TITLE_ROLE_RULES = [
         ["incident-commander", "sre"],
     ),
     (
-        {"Secrets Management", "IAM", "OAuth", "JWT Rotation", "TLS", "WAF", "CORS", "CSRF", "SQL Injection", "XSS", "SSRF", "DDoS Protection"},
+        {
+            "Secrets Management",
+            "IAM",
+            "OAuth",
+            "JWT Rotation",
+            "TLS",
+            "WAF",
+            "CORS",
+            "CSRF",
+            "SQL Injection",
+            "XSS",
+            "SSRF",
+            "DDoS Protection",
+        },
         ["security-engineer"],
     ),
 ]
+
+
+# Review metadata recorded after checking a topic's load-bearing claims against
+# primary sources. Topics absent from this mapping keep the conservative
+# defaults in build_catalog(). Dates are ISO 8601 (review day).
+REVIEWED_TOPICS: dict[int, dict] = {
+    1: {
+        "review_status": "verified",
+        "reviewed_at": "2026-12-14",
+        "primary_sources": [
+            {
+                "title": "RFC 6585 §4 — 429 Too Many Requests",
+                "url": "https://www.rfc-editor.org/rfc/rfc6585.html",
+                "retrieved": "2026-12-14",
+            },
+            {
+                "title": "IETF draft-ietf-httpapi-ratelimit-headers — RateLimit header fields",
+                "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/",
+                "retrieved": "2026-12-14",
+            },
+            {
+                "title": "NGINX ngx_http_limit_req_module — leaky-bucket request limiting",
+                "url": "https://nginx.org/en/docs/http/ngx_http_limit_req_module.html",
+                "retrieved": "2026-12-14",
+            },
+        ],
+    },
+    2: {
+        "review_status": "verified",
+        "reviewed_at": "2026-12-14",
+        "primary_sources": [
+            {
+                "title": "RFC 9111 — HTTP Caching",
+                "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+                "retrieved": "2026-12-14",
+            },
+            {
+                "title": "RFC 5861 — HTTP Cache-Control Extensions for Stale Content",
+                "url": "https://www.rfc-editor.org/rfc/rfc5861.html",
+                "retrieved": "2026-12-14",
+            },
+            {
+                "title": "Redis — Key eviction policies",
+                "url": "https://redis.io/docs/latest/develop/reference/eviction/",
+                "retrieved": "2026-12-14",
+            },
+        ],
+    },
+    3: {
+        "review_status": "verified",
+        "reviewed_at": "2026-12-14",
+        "primary_sources": [
+            {
+                "title": "NGINX ngx_http_upstream_module — load-balancing methods",
+                "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html",
+                "retrieved": "2026-12-14",
+            },
+            {
+                "title": "Elastic Load Balancing User Guide — What is load balancing?",
+                "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html",
+                "retrieved": "2026-12-14",
+            },
+            {
+                "title": "Application Load Balancer — Layer 7 overview",
+                "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html",
+                "retrieved": "2026-12-14",
+            },
+            {
+                "title": "Network Load Balancer — Layer 4 overview",
+                "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html",
+                "retrieved": "2026-12-14",
+            },
+            {
+                "title": "Kubernetes — Virtual IPs and Service Proxies",
+                "url": "https://kubernetes.io/docs/reference/networking/virtual-ips/",
+                "retrieved": "2026-12-14",
+            },
+        ],
+    },
+    4: {
+        "review_status": "verified",
+        "reviewed_at": "2026-12-14",
+        "primary_sources": [
+            {
+                "title": "NGINX ngx_http_proxy_module — proxying, buffering, caching",
+                "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html",
+                "retrieved": "2026-12-14",
+            },
+            {
+                "title": "NGINX ngx_http_upstream_module — upstream groups and keepalive",
+                "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html",
+                "retrieved": "2026-12-14",
+            },
+        ],
+    },
+    5: {
+        "review_status": "verified",
+        "reviewed_at": "2026-12-14",
+        "primary_sources": [
+            {
+                "title": "Amazon API Gateway Developer Guide — What is Amazon API Gateway?",
+                "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html",
+                "retrieved": "2026-12-14",
+            },
+            {
+                "title": "Kubernetes Gateway API",
+                "url": "https://gateway-api.sigs.k8s.io/",
+                "retrieved": "2026-12-14",
+            },
+        ],
+    },
+    6: {
+        "review_status": "verified",
+        "reviewed_at": "2026-12-14",
+        "primary_sources": [
+            {
+                "title": "GitHub Docs — GitHub Actions documentation",
+                "url": "https://docs.github.com/en/actions",
+                "retrieved": "2026-12-14",
+            },
+            {
+                "title": "GitHub Docs — About security hardening with OpenID Connect",
+                "url": "https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect",
+                "retrieved": "2026-12-14",
+            },
+            {
+                "title": "GitHub Docs — Managing environments for deployment",
+                "url": "https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment",
+                "retrieved": "2026-12-14",
+            },
+        ],
+    },
+    7: {
+        "review_status": "verified",
+        "reviewed_at": "2026-12-14",
+        "primary_sources": [
+            {
+                "title": "OCI Image Format Specification — Layer Filesystem Changeset",
+                "url": "https://github.com/opencontainers/image-spec/blob/main/layer.md",
+                "retrieved": "2026-12-14",
+            },
+            {
+                "title": "Docker Docs — Building best practices",
+                "url": "https://docs.docker.com/build/building/best-practices/",
+                "retrieved": "2026-12-14",
+            },
+        ],
+    },
+    8: {
+        "review_status": "verified",
+        "reviewed_at": "2026-12-14",
+        "primary_sources": [
+            {
+                "title": "Kubernetes — Deployments",
+                "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+                "retrieved": "2026-12-14",
+            },
+            {
+                "title": "Kubernetes — ReplicaSet",
+                "url": "https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/",
+                "retrieved": "2026-12-14",
+            },
+            {
+                "title": "Kubernetes — Service",
+                "url": "https://kubernetes.io/docs/concepts/services-networking/service/",
+                "retrieved": "2026-12-14",
+            },
+            {
+                "title": "Kubernetes — Configure Liveness, Readiness and Startup Probes",
+                "url": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/",
+                "retrieved": "2026-12-14",
+            },
+            {
+                "title": "Kubernetes — Virtual IPs and Service Proxies",
+                "url": "https://kubernetes.io/docs/reference/networking/virtual-ips/",
+                "retrieved": "2026-12-14",
+            },
+        ],
+    },
+}
 
 
 def topic_files() -> list[Path]:
@@ -94,7 +290,7 @@ def topic_files() -> list[Path]:
 
 
 def parse_frontmatter(text: str) -> dict[str, str]:
-    match = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n", text, re.S)
+    match = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n", text, re.DOTALL)
     if not match:
         raise ValueError("missing YAML frontmatter")
     data: dict[str, str] = {}
@@ -109,7 +305,7 @@ def parse_frontmatter(text: str) -> dict[str, str]:
 def extract_summary(text: str) -> str:
     """Return the first paragraph of section 2 ("What it is")."""
     match = re.search(
-        r"^## 2\. What it is\s*$(.*?)(?=^## |\Z)", text, re.S | re.M
+        r"^## 2\. What it is\s*$(.*?)(?=^## |\Z)", text, re.DOTALL | re.MULTILINE
     )
     if not match:
         raise ValueError("missing '## 2. What it is' section")
@@ -140,6 +336,7 @@ def build_catalog() -> list[dict]:
             raise SystemExit(f"{path.name}: frontmatter topic != filename")
         if category not in CATEGORY_NAMES:
             raise SystemExit(f"{path.name}: unknown category {category!r}")
+        review = REVIEWED_TOPICS.get(number, {})
         catalog.append(
             {
                 "id": number,
@@ -149,9 +346,9 @@ def build_catalog() -> list[dict]:
                 "difficulty": "intermediate",
                 "maturity": "stable",
                 "roles": roles_for(category, title),
-                "primary_sources": [],
-                "reviewed_at": None,
-                "review_status": "needs-review",
+                "primary_sources": review.get("primary_sources", []),
+                "reviewed_at": review.get("reviewed_at"),
+                "review_status": review.get("review_status", "needs-review"),
                 "summary": extract_summary(text),
             }
         )
@@ -175,22 +372,25 @@ def render_markdown(catalog: list[dict]) -> str:
         "",
         "## Metadata policy",
         "",
-        "These values are deliberately conservative until a topic is individually reviewed:",
+        "Defaults are deliberately conservative. Topics listed in "
+        + "`REVIEWED_TOPICS` in the generator carry their recorded review "
+        + "metadata; every other topic keeps these values:",
         "",
-        "| Field | Value | Meaning |",
+        "| Field | Default | Meaning |",
         "|---|---|---|",
         "| `difficulty` | `intermediate` | Not individually assessed |",
         "| `maturity` | `stable` | Structurally stable; content review may still be pending |",
-        "| `review_status` | `needs-review` | No independent review recorded |",
-        "| `reviewed_at` | `null` | No review date recorded |",
-        "| `primary_sources` | `[]` | Empty until sources are independently verified |",
+        "| `review_status` | `needs-review` | No independent review recorded; `REVIEWED_TOPICS` topics are `verified` |",
+        "| `reviewed_at` | `null` | No review date recorded; verified topics carry their review date |",
+        "| `primary_sources` | `[]` | Empty until sources are independently verified; verified topics list title, URL, and retrieval date |",
         "",
         "`roles` are derived from category ownership and stable topic titles. "
         + "They describe which functions usually own the topic; they are not "
         + "claims about required experience.",
         "",
         "**Do not treat this catalog as a fact-check record.** It records "
-        + "structure and review state only.",
+        + "structure, review state, and the sources checked — not the full "
+        + "review narrative.",
         "",
         f"## All topics ({len(catalog)})",
         "",

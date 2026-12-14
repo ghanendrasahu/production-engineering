@@ -51,7 +51,7 @@ Internal single-process jobs with bounded concurrency (use backpressure instead)
 
 ## 9. Implementation strategies
 
-Redis Lua token bucket; response headers `X-RateLimit-Limit/Remaining/Reset` and `Retry-After: 37`; return HTTP 429 with a problem+json body. For FastAPI, slowapi (limits) or a custom dependency works; for Nginx, `limit_req_zone`.
+Redis Lua token bucket; response headers `X-RateLimit-Limit/Remaining/Reset` (de-facto; the IETF draft standardizes `RateLimit`/`RateLimit-Policy`) and `Retry-After: 37`; return HTTP 429 with a problem+json body. For FastAPI, slowapi (limits) or a custom dependency works; for Nginx, `limit_req_zone`.
 
 ```
 redis-cli SCRIPT LOAD ... ; EVALSHA <sha> 1 ratelimit:user:42 100 1

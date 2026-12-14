@@ -1,11 +1,14 @@
 # Localization (i18n) Workflow
 
-Status: **preparation only — no translations shipped in v2.1.0** (tracked in
-issue [#15](https://github.com/ghanendrasahu/production-engineering/issues/15)).
-English remains the single source of truth. A translation is a contribution,
-not a fork: it is reviewed, drift-checked, and explicitly scoped.
+Status: **pt-BR topics 1–5 shipped as a spike** — machine-assisted drafts, still
+**pending native-speaker review** (tracked in issue
+[#15](https://github.com/ghanendrasahu/production-engineering/issues/15)). The
+spike proves the layout and review loop; it is not a reviewed locale. `es`, `de`,
+and `hi` remain open and untranslated. English remains the single source of
+truth. A translation is a contribution, not a fork: it is reviewed,
+drift-checked, and explicitly scoped.
 
-## Layout (proposed, per locale)
+## Layout (per locale)
 
 ```text
 docs/i18n/<lang>/
@@ -21,7 +24,7 @@ and release validator read.
 ## Workflow
 
 1. **Claim a batch.** Comment on issue #15 naming the locale and topic IDs
-   (suggested first batch: pt-BR, topics 1–5, as a spike).
+   (first batch: pt-BR, topics 1–5, shipped as a spike).
 2. **Branch from `main`.** `docs/i18n/<lang>/topics/NNN-slug.md`, keeping
    filenames, section numbers/headings structure, code fences, and links.
 3. **Translate prose; keep terms of art.** See the glossary below. Code,
@@ -71,6 +74,9 @@ a translator may add a one-line native gloss on first use in a topic.
 
 ## What blocks starting
 
-Nothing technical. Issue #15 needs a volunteer to own the first locale batch
-(pt-BR proposed) and a reviewer for it. Until then, this page is preparation,
-not a translation claim.
+Nothing technical. The pt-BR spike (topics 1–5) has drafts in
+`docs/i18n/pt-BR/` and still needs a native speaker to review them before the
+locale can be called shippable. `es`, `de`, and `hi` have no owner yet; issue
+#15 needs a volunteer per locale and a reviewer for each batch. Until a review
+lands, the shipped pt-BR topics are spike-quality drafts, not a translation
+claim.

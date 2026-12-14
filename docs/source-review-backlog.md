@@ -2,9 +2,15 @@
 
 Tracking issue: [#14 — Independent review of 111 topics against primary sources](https://github.com/ghanendrasahu/production-engineering/issues/14).
 
-Status: **open, unassigned, no reviews recorded.** This is a backlog, not a
-claim that review is complete. Do not assign a reviewer name unless that person
-has agreed to the work.
+Status: **open — batch 1 (topics 1–8) reviewed and verified 2026-12-14;
+batches 2–13 pending.** This is a backlog, not a claim that review is complete.
+Do not assign a reviewer name unless that person has agreed to the work.
+
+## Completed batches
+
+| Batch | Topics | Completed | Primary sources recorded |
+|---|---|---|---|
+| 1 | 1–8 | 2026-12-14 | RFC 6585, RFC 9111, RFC 5861, IETF rate-limit-headers draft, Nginx `limit_req`/`upstream`/`proxy` modules, AWS ELB (ALB/NLB), AWS API Gateway, Kubernetes Gateway API, GitHub Actions (OIDC + environments), OCI image-spec, Docker build best practices, Kubernetes Deployment/ReplicaSet/Service/probes/virtual IPs — full list per topic in `docs/topic-catalog.json` |
 
 ## Review Batches
 
@@ -13,7 +19,7 @@ produce one linked review note or PR with sources, corrections, and dates.
 
 | Batch | Categories | Topics | Focus |
 |---|---|---|---|
-| 1 | A | 1–8 | Rate limiting, caching, balancing, proxies, gateways, CI/CD, Docker, Kubernetes |
+| 1 — **done 2026-12-14** | A | 1–8 | Rate limiting, caching, balancing, proxies, gateways, CI/CD, Docker, Kubernetes |
 | 2 | A | 9–16 | Discovery, circuit breakers, timeouts, retries, backoff, idempotency, queues, pub/sub |
 | 3 | A | 17–24 | Event-driven, transactions, sagas, DLQs, cron, WebSockets, polling, SSE |
 | 4 | B | 25–32 | Indexing, queries, N+1, pools, replicas, sharding, partitioning, replication |

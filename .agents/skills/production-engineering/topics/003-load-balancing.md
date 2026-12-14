@@ -31,7 +31,7 @@ A single instance caps throughput and is a single point of failure; uneven load 
 
 ## 5. How it works internally
 
-Algorithms — round robin (equal), weighted round robin (heterogeneous capacity), least-connections (sends to the least busy), IP hash/consistent hashing (session stickiness), random (surprisingly competitive at scale). L4 balancers forward TCP/UDP flows (fast, no content awareness); L7 balancers terminate HTTP/gRPC (route on path/headers, health-check semantically, inject headers). Health checks mark backends up/down; outlier detection ejects flapping instances.
+Algorithms — round robin (equal), weighted round robin (heterogeneous capacity), least-connections (fewest active connections), IP hash/consistent hashing (session stickiness), random (surprisingly competitive at scale). L4 balancers forward TCP/UDP flows (fast, no content awareness); L7 balancers terminate HTTP/gRPC (route on path/headers, health-check semantically, inject headers). Health checks mark backends up/down; outlier detection ejects flapping instances.
 
 ## 6. Architecture and design principles
 
@@ -51,7 +51,7 @@ Single local dev instance; sessions in-process without externalization (fix the 
 
 ## 9. Implementation strategies
 
-Nginx `upstream { least_conn; server a:8000 max_fails=3 fail_timeout=30s; keepalive 64; }`; Kubernetes `Service` (kube-proxy iptables/IPVS, round-robin per connection); cloud ALB for gRPC/HTTP with target groups and 30s health checks.
+Nginx `upstream { least_conn; server a:8000 max_fails=3 fail_timeout=30s; keepalive 64; }`; Kubernetes `Service` (kube-proxy iptables picks a backend at random; IPVS defaults to round-robin); cloud ALB for gRPC/HTTP with target groups and 30s health checks.
 
 ```nginx
 upstream api { least_conn;

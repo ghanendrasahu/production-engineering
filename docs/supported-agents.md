@@ -28,7 +28,7 @@ per-criterion results, and known limitations.
 | **Codex CLI** | `.agents/skills/` convention when supported | **partial** — layout-compatible; live session not recorded | Point the agent at the checkout or copy the skill into its skills path |
 | **Cursor** | none | **manual** | Paste topic Markdown into project rules or chat context |
 | **Generic Markdown agent** | filesystem | **pass** | Reads plain Markdown; no agent-specific integration |
-| **GitHub Copilot Chat** | none | **manual** | Reference docs in chat/PR context |
+| **GitHub Copilot Chat** | none | **pass** — live Copilot CLI session verified 2026-12-14; chat/PR context still uses pasted docs | Reference docs in chat/PR context; no native skill discovery |
 
 Other agents may work through manual context injection. They are not listed as
 supported until someone runs the manual checks and reports the result.

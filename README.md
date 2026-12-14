@@ -73,7 +73,7 @@ what has and has not been verified.
 | 15 deep references | Architecture, backend, distributed systems, security, reliability, and more |
 | 6 workflows | New service, readiness, performance, incident, security, architecture review |
 | 4 templates | ADR, design doc, incident report, readiness checklist |
-| Optional examples | FastAPI, RabbitMQ workers, AI agent orchestrator, database resilience, Node.js |
+| Optional examples | FastAPI, RabbitMQ workers, AI agent orchestrator, database resilience, [Node.js service](examples/node-service/README.md) |
 | CI + security | Structure, catalog drift, agent suite, tests, CodeQL, SBOM, release provenance |
 
 ## Install the CLI

@@ -6,8 +6,6 @@ examples honest on every push: they compile, declare the right topology, avoid
 unsafe configs, and execute the FastAPI app in-process.
 """
 
-import ast
-import os
 import re
 import subprocess
 import sys

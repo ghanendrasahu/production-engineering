@@ -70,13 +70,22 @@ def test_catalog_entries_have_exact_required_fields(catalog):
         )
 
 
-def test_catalog_metadata_is_conservative(catalog):
+def test_catalog_review_metadata_matches_policy(catalog):
+    sys.path.insert(0, str(REPO / "scripts"))
+    import generate_topic_catalog as gen
+
     for entry in catalog:
         assert entry["difficulty"] == "intermediate"
         assert entry["maturity"] == "stable"
-        assert entry["review_status"] == "needs-review"
-        assert entry["reviewed_at"] is None
-        assert entry["primary_sources"] == []
+        review = gen.REVIEWED_TOPICS.get(entry["id"])
+        if review is None:
+            assert entry["review_status"] == "needs-review"
+            assert entry["reviewed_at"] is None
+            assert entry["primary_sources"] == []
+        else:
+            assert entry["review_status"] == review["review_status"]
+            assert entry["reviewed_at"] == review["reviewed_at"]
+            assert entry["primary_sources"] == review["primary_sources"]
 
 
 def test_catalog_titles_categories_and_summaries(catalog):

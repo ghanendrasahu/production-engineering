@@ -31,7 +31,7 @@ Works on my machine' is not a deployment strategy.
 
 ## 5. How it works internally
 
-Image = ordered layers (each Dockerfile instruction = read-only diff layer; content-addressed by hash; shared cache). Union filesystem (overlay2) merges layers; container = layered image + writable top layer + isolated namespaces (pid/net/mnt/uts) + cgroups limits. Build context sent to daemon; multi-stage builds separate build deps from runtime; copy lockfiles first for cache; .dockerignore excludes junk. Registry stores images; tags mutable (use digests for immutability).
+Image = ordered layers (filesystem-changing instructions — `RUN`/`COPY`/`ADD` — add read-only diff layers; metadata such as `CMD`/`ENV`/`EXPOSE` lives in image config; layers are content-addressed by hash and shared via the cache). Union filesystem (overlay2) merges layers; container = layered image + writable top layer + isolated namespaces (pid/net/mnt/uts) + cgroups limits. Build context sent to daemon; multi-stage builds separate build deps from runtime; copy lockfiles first for cache; .dockerignore excludes junk. Registry stores images; tags mutable (use digests for immutability).
 
 ## 6. Architecture and design principles
 
@@ -109,7 +109,7 @@ The gateway/LB path adds ~1-3 ms; caches save 10-100x origin work; counters in R
 
 ## 17. Common mistakes
 
-Fat images; `docker run --privileged` in prod; `.env` baked; root user; `apt-get update && install` in one layer (cache-hostile); "latest" everywhere; building on laptop for prod; running DBs in the same container as app.
+Fat images; `docker run --privileged` in prod; `.env` baked; root user; `apt-get update` split from `install` across layers (stale package cache); "latest" everywhere; building on laptop for prod; running DBs in the same container as app.
 
 ## 18. Anti-patterns
 

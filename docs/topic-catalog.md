@@ -4,32 +4,32 @@ Machine-readable source: [`docs/topic-catalog.json`](topic-catalog.json). Both f
 
 ## Metadata policy
 
-These values are deliberately conservative until a topic is individually reviewed:
+Defaults are deliberately conservative. Topics listed in `REVIEWED_TOPICS` in the generator carry their recorded review metadata; every other topic keeps these values:
 
-| Field | Value | Meaning |
+| Field | Default | Meaning |
 |---|---|---|
 | `difficulty` | `intermediate` | Not individually assessed |
 | `maturity` | `stable` | Structurally stable; content review may still be pending |
-| `review_status` | `needs-review` | No independent review recorded |
-| `reviewed_at` | `null` | No review date recorded |
-| `primary_sources` | `[]` | Empty until sources are independently verified |
+| `review_status` | `needs-review` | No independent review recorded; `REVIEWED_TOPICS` topics are `verified` |
+| `reviewed_at` | `null` | No review date recorded; verified topics carry their review date |
+| `primary_sources` | `[]` | Empty until sources are independently verified; verified topics list title, URL, and retrieval date |
 
 `roles` are derived from category ownership and stable topic titles. They describe which functions usually own the topic; they are not claims about required experience.
 
-**Do not treat this catalog as a fact-check record.** It records structure and review state only.
+**Do not treat this catalog as a fact-check record.** It records structure, review state, and the sources checked — not the full review narrative.
 
 ## All topics (111)
 
 | ID | Title | Category | Difficulty | Maturity | Review | Roles |
 |---|---|---|---|---|---|---|
-| 1 | [Rate Limiting](../.agents/skills/production-engineering/topics/001-rate-limiting.md) | A — Backend Architecture & API Engineering | intermediate | stable | needs-review | backend-engineer, software-engineer |
-| 2 | [Caching](../.agents/skills/production-engineering/topics/002-caching.md) | A — Backend Architecture & API Engineering | intermediate | stable | needs-review | backend-engineer, software-engineer |
-| 3 | [Load Balancing](../.agents/skills/production-engineering/topics/003-load-balancing.md) | A — Backend Architecture & API Engineering | intermediate | stable | needs-review | backend-engineer, software-engineer |
-| 4 | [Reverse Proxies](../.agents/skills/production-engineering/topics/004-reverse-proxies.md) | A — Backend Architecture & API Engineering | intermediate | stable | needs-review | backend-engineer, software-engineer |
-| 5 | [API Gateways](../.agents/skills/production-engineering/topics/005-api-gateways.md) | A — Backend Architecture & API Engineering | intermediate | stable | needs-review | backend-engineer, software-engineer |
-| 6 | [CI/CD](../.agents/skills/production-engineering/topics/006-ci-cd.md) | A — Backend Architecture & API Engineering | intermediate | stable | needs-review | backend-engineer, software-engineer |
-| 7 | [Docker](../.agents/skills/production-engineering/topics/007-docker.md) | A — Backend Architecture & API Engineering | intermediate | stable | needs-review | backend-engineer, software-engineer |
-| 8 | [Kubernetes](../.agents/skills/production-engineering/topics/008-kubernetes.md) | A — Backend Architecture & API Engineering | intermediate | stable | needs-review | backend-engineer, platform-engineer, software-engineer |
+| 1 | [Rate Limiting](../.agents/skills/production-engineering/topics/001-rate-limiting.md) | A — Backend Architecture & API Engineering | intermediate | stable | verified | backend-engineer, software-engineer |
+| 2 | [Caching](../.agents/skills/production-engineering/topics/002-caching.md) | A — Backend Architecture & API Engineering | intermediate | stable | verified | backend-engineer, software-engineer |
+| 3 | [Load Balancing](../.agents/skills/production-engineering/topics/003-load-balancing.md) | A — Backend Architecture & API Engineering | intermediate | stable | verified | backend-engineer, software-engineer |
+| 4 | [Reverse Proxies](../.agents/skills/production-engineering/topics/004-reverse-proxies.md) | A — Backend Architecture & API Engineering | intermediate | stable | verified | backend-engineer, software-engineer |
+| 5 | [API Gateways](../.agents/skills/production-engineering/topics/005-api-gateways.md) | A — Backend Architecture & API Engineering | intermediate | stable | verified | backend-engineer, software-engineer |
+| 6 | [CI/CD](../.agents/skills/production-engineering/topics/006-ci-cd.md) | A — Backend Architecture & API Engineering | intermediate | stable | verified | backend-engineer, software-engineer |
+| 7 | [Docker](../.agents/skills/production-engineering/topics/007-docker.md) | A — Backend Architecture & API Engineering | intermediate | stable | verified | backend-engineer, software-engineer |
+| 8 | [Kubernetes](../.agents/skills/production-engineering/topics/008-kubernetes.md) | A — Backend Architecture & API Engineering | intermediate | stable | verified | backend-engineer, platform-engineer, software-engineer |
 | 9 | [Service Discovery](../.agents/skills/production-engineering/topics/009-service-discovery.md) | A — Backend Architecture & API Engineering | intermediate | stable | needs-review | backend-engineer, software-engineer |
 | 10 | [Circuit Breakers](../.agents/skills/production-engineering/topics/010-circuit-breakers.md) | A — Backend Architecture & API Engineering | intermediate | stable | needs-review | backend-engineer, software-engineer |
 | 11 | [Timeouts](../.agents/skills/production-engineering/topics/011-timeouts.md) | A — Backend Architecture & API Engineering | intermediate | stable | needs-review | backend-engineer, software-engineer |

@@ -10,9 +10,25 @@
       "backend-engineer",
       "software-engineer"
     ],
-    "primary_sources": [],
-    "reviewed_at": null,
-    "review_status": "needs-review",
+    "primary_sources": [
+      {
+        "title": "RFC 6585 §4 — 429 Too Many Requests",
+        "url": "https://www.rfc-editor.org/rfc/rfc6585.html",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "title": "IETF draft-ietf-httpapi-ratelimit-headers — RateLimit header fields",
+        "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "title": "NGINX ngx_http_limit_req_module — leaky-bucket request limiting",
+        "url": "https://nginx.org/en/docs/http/ngx_http_limit_req_module.html",
+        "retrieved": "2026-12-14"
+      }
+    ],
+    "reviewed_at": "2026-12-14",
+    "review_status": "verified",
     "summary": "A control that bounds how many requests a client or operation may make per time window, rejecting or delaying excess traffic."
   },
   {
@@ -26,9 +42,25 @@
       "backend-engineer",
       "software-engineer"
     ],
-    "primary_sources": [],
-    "reviewed_at": null,
-    "review_status": "needs-review",
+    "primary_sources": [
+      {
+        "title": "RFC 9111 — HTTP Caching",
+        "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "title": "RFC 5861 — HTTP Cache-Control Extensions for Stale Content",
+        "url": "https://www.rfc-editor.org/rfc/rfc5861.html",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "title": "Redis — Key eviction policies",
+        "url": "https://redis.io/docs/latest/develop/reference/eviction/",
+        "retrieved": "2026-12-14"
+      }
+    ],
+    "reviewed_at": "2026-12-14",
+    "review_status": "verified",
     "summary": "Storing the result of expensive work close to consumers so repeat requests are served cheaply and quickly, with a defined freshness and eviction policy."
   },
   {
@@ -42,9 +74,35 @@
       "backend-engineer",
       "software-engineer"
     ],
-    "primary_sources": [],
-    "reviewed_at": null,
-    "review_status": "needs-review",
+    "primary_sources": [
+      {
+        "title": "NGINX ngx_http_upstream_module — load-balancing methods",
+        "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "title": "Elastic Load Balancing User Guide — What is load balancing?",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "title": "Application Load Balancer — Layer 7 overview",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "title": "Network Load Balancer — Layer 4 overview",
+        "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "title": "Kubernetes — Virtual IPs and Service Proxies",
+        "url": "https://kubernetes.io/docs/reference/networking/virtual-ips/",
+        "retrieved": "2026-12-14"
+      }
+    ],
+    "reviewed_at": "2026-12-14",
+    "review_status": "verified",
     "summary": "Distributing incoming connections or requests across multiple backend instances so no single instance is overwhelmed and failed instances stop receiving traffic."
   },
   {
@@ -58,9 +116,20 @@
       "backend-engineer",
       "software-engineer"
     ],
-    "primary_sources": [],
-    "reviewed_at": null,
-    "review_status": "needs-review",
+    "primary_sources": [
+      {
+        "title": "NGINX ngx_http_proxy_module — proxying, buffering, caching",
+        "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "title": "NGINX ngx_http_upstream_module — upstream groups and keepalive",
+        "url": "https://nginx.org/en/docs/http/ngx_http_upstream_module.html",
+        "retrieved": "2026-12-14"
+      }
+    ],
+    "reviewed_at": "2026-12-14",
+    "review_status": "verified",
     "summary": "A server positioned in front of application origins that accepts client requests, performs cross-cutting duties (TLS termination, routing, caching, compression, security headers), and forwards to the origin."
   },
   {
@@ -74,9 +143,20 @@
       "backend-engineer",
       "software-engineer"
     ],
-    "primary_sources": [],
-    "reviewed_at": null,
-    "review_status": "needs-review",
+    "primary_sources": [
+      {
+        "title": "Amazon API Gateway Developer Guide — What is Amazon API Gateway?",
+        "url": "https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "title": "Kubernetes Gateway API",
+        "url": "https://gateway-api.sigs.k8s.io/",
+        "retrieved": "2026-12-14"
+      }
+    ],
+    "reviewed_at": "2026-12-14",
+    "review_status": "verified",
     "summary": "A single managed entry point for client APIs that centralizes cross-cutting concerns — routing, authentication, authorization, rate limiting, quotas, transformation, and observability — and routes requests to backend services."
   },
   {
@@ -90,9 +170,25 @@
       "backend-engineer",
       "software-engineer"
     ],
-    "primary_sources": [],
-    "reviewed_at": null,
-    "review_status": "needs-review",
+    "primary_sources": [
+      {
+        "title": "GitHub Docs — GitHub Actions documentation",
+        "url": "https://docs.github.com/en/actions",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "title": "GitHub Docs — About security hardening with OpenID Connect",
+        "url": "https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "title": "GitHub Docs — Managing environments for deployment",
+        "url": "https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment",
+        "retrieved": "2026-12-14"
+      }
+    ],
+    "reviewed_at": "2026-12-14",
+    "review_status": "verified",
     "summary": "Continuous Integration (every push is tested and merged hot) + Continuous Delivery/Deployment (every green build is a releasable, automatically deployed artifact)."
   },
   {
@@ -106,9 +202,20 @@
       "backend-engineer",
       "software-engineer"
     ],
-    "primary_sources": [],
-    "reviewed_at": null,
-    "review_status": "needs-review",
+    "primary_sources": [
+      {
+        "title": "OCI Image Format Specification — Layer Filesystem Changeset",
+        "url": "https://github.com/opencontainers/image-spec/blob/main/layer.md",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "title": "Docker Docs — Building best practices",
+        "url": "https://docs.docker.com/build/building/best-practices/",
+        "retrieved": "2026-12-14"
+      }
+    ],
+    "reviewed_at": "2026-12-14",
+    "review_status": "verified",
     "summary": "A packaging format and runtime for applications + dependencies as immutable, layered images that run identically on laptop, CI, and production."
   },
   {
@@ -123,9 +230,35 @@
       "platform-engineer",
       "software-engineer"
     ],
-    "primary_sources": [],
-    "reviewed_at": null,
-    "review_status": "needs-review",
+    "primary_sources": [
+      {
+        "title": "Kubernetes — Deployments",
+        "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "title": "Kubernetes — ReplicaSet",
+        "url": "https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "title": "Kubernetes — Service",
+        "url": "https://kubernetes.io/docs/concepts/services-networking/service/",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "title": "Kubernetes — Configure Liveness, Readiness and Startup Probes",
+        "url": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/",
+        "retrieved": "2026-12-14"
+      },
+      {
+        "title": "Kubernetes — Virtual IPs and Service Proxies",
+        "url": "https://kubernetes.io/docs/reference/networking/virtual-ips/",
+        "retrieved": "2026-12-14"
+      }
+    ],
+    "reviewed_at": "2026-12-14",
+    "review_status": "verified",
     "summary": "A declarative container-orchestration platform: you describe desired state (Deployments, Services, ConfigMaps) and controllers continuously reconcile reality toward it."
   },
   {

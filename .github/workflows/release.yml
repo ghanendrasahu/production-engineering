@@ -4,6 +4,16 @@ on:
   push:
     tags:
       - "v*.*.*"
+  # Manual dispatch makes the idempotent publish path verifiable on demand
+  # without creating a tag: a human supplies a version (no tag required) and
+  # the same build/attest/publish steps run against `main`.
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "SemVer version to release (MAJOR.MINOR.PATCH[-PRERELEASE], no leading 'v')"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -11,7 +21,9 @@ permissions:
   attestations: write
 
 concurrency:
-  group: release-${{ github.ref }}
+  # Manual dispatches get their own group so they never collide with (or cancel)
+  # a tag-triggered run for the same ref.
+  group: release-${{ github.event_name == 'workflow_dispatch' && 'manual' || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -23,25 +35,43 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # Manual dispatches always build from `main`; tag pushes use the tag.
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'main' || github.ref }}
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
       - name: Verify SemVer tag and main ancestry
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_VERSION: ${{ github.event.inputs.version }}
         run: |
           set -euo pipefail
-          tag="$GITHUB_REF_NAME"
-          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$ ]]; then
-            echo "::error::Tag '$tag' is not SemVer (expected vMAJOR.MINOR.PATCH[-PRERELEASE])"
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            # No tag exists on a manual dispatch: the version comes from the
+            # input and the checked-out ref must be `main` itself.
+            version="${DISPATCH_VERSION#v}"
+            ref="main"
+          else
+            tag="$GITHUB_REF_NAME"
+            if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$ ]]; then
+              echo "::error::Tag '$tag' is not SemVer (expected vMAJOR.MINOR.PATCH[-PRERELEASE])"
+              exit 1
+            fi
+            version="${tag#v}"
+            ref="$tag"
+          fi
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$ ]]; then
+            echo "::error::Version '$version' is not SemVer (expected MAJOR.MINOR.PATCH[-PRERELEASE])"
             exit 1
           fi
           git fetch --no-tags origin main
           if ! git merge-base --is-ancestor HEAD FETCH_HEAD; then
-            echo "::error::Tag commit is not an ancestor of main"
+            echo "::error::Release commit '$ref' (HEAD) is not an ancestor of origin/main"
             exit 1
           fi
-          echo "RELEASE_VERSION=${tag#v}" >> "$GITHUB_ENV"
+          echo "RELEASE_VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Validate the tagged tree and release metadata
         run: |
@@ -108,9 +138,18 @@ jobs:
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            # Manual dispatch: there is no tag, so publish to v<version> and do
+            # not pass --verify-tag.
+            GITHUB_REF_NAME="v$RELEASE_VERSION"
+            verify_args=()
+          else
+            verify_args=(--verify-tag)
+          fi
           extra=()
-          case "$GITHUB_REF_NAME" in
+          case "$RELEASE_VERSION" in
             *-*) extra+=(--prerelease) ;;
           esac
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
@@ -124,7 +163,7 @@ jobs:
               dist/release-validation.json \
               dist/RELEASE_NOTES.md \
               dist/SHA256SUMS \
-              --verify-tag \
+              "${verify_args[@]}" \
               --title "v$RELEASE_VERSION" \
               --notes-file dist/RELEASE_NOTES.md \
               "${extra[@]}"

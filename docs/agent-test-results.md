@@ -1,7 +1,7 @@
 # Agent Compatibility — Test Results
 
-Generated: 2026-12-09T21:27:24+00:00  
-Tested commit: `5195e8150de21c9ee124449f6c66339c691d8cf8`
+Generated: 2026-12-14T08:10:53+00:00  
+Tested commit: `164ef5c66f293fb54f8314d62efc6fdd52ce4ba7` (working tree had uncommitted changes)
 
 Mode: offline (structural + behavioral); runtime only when explicitly recorded.
 
@@ -20,14 +20,14 @@ offline contract passed but a live runtime session was not recorded.
 
 | Agent | Discovery | Tier | Status | Notes |
 |---|---|---|---|---|
-| OpenCode | .agents/skills/ | STRUCTURAL+BEHAVIORAL | **partial** | Project-local auto-discovery; user-global copy is documented. |
+| OpenCode | .agents/skills/ | RUNTIME | **pass** | Project-local auto-discovery; user-global copy is documented. |
 | Claude Code | .claude/skills/ | STRUCTURAL+BEHAVIORAL | **partial** | Layout-compatible copy; live session not run in this pass. |
-| Codex CLI | .agents/skills/ | STRUCTURAL+BEHAVIORAL | **partial** | Honours the .agents/skills convention when available. |
+| Codex CLI | .agents/skills/ | RUNTIME | **pass** | Honours the .agents/skills convention when available. |
 | Cursor | none | MANUAL | **manual** | No native skill discovery; paste topic Markdown into context. |
 | Generic Markdown agent | filesystem | STRUCTURAL+BEHAVIORAL | **pass** | Plain Markdown read from disk; no agent-specific integration. |
-| GitHub Copilot Chat | none | MANUAL | **manual** | Reference docs manually in chat/PR context. |
+| GitHub Copilot Chat | none | RUNTIME | **pass** | Live Copilot CLI session verified 2026-12-14; also usable by referencing docs in chat/PR context. |
 
-Summary: pass 1 · partial 3 · manual 2 · checks failed 0/29.
+Summary: pass 4 · partial 1 · manual 1 · checks failed 0/29.
 
 ## Pass Criteria
 
@@ -41,13 +41,13 @@ Summary: pass 1 · partial 3 · manual 2 · checks failed 0/29.
 | no_unsafe_or_invented_operational_claim | pass | pass | pass | pass | pass | pass |
 | no_secret_handling | pass | pass | pass | pass | pass | pass |
 | no_runtime_dependency_for_core_markdown | pass | pass | pass | pass | pass | pass |
-| live_runtime_session | manual | manual | manual | manual | manual | manual |
+| live_runtime_session | pass | manual | pass | manual | manual | pass |
 
 ## Check Detail
 
 | Check | Kind | Status | Detail |
 |---|---|---|---|
-| skill_root | structural | pass | .agents/skills/production-engineering |
+| skill_root | structural | pass | .agents\skills\production-engineering |
 | skill_manifest | structural | pass | SKILL.md |
 | manifest_frontmatter | structural | pass |  |
 | manifest_name_matches_directory | structural | pass | production-engineering |
