@@ -114,21 +114,21 @@ jobs:
             *-*) extra+=(--prerelease) ;;
           esac
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-  gh release upload "$GITHUB_REF_NAME" dist/* --clobber
-  gh release edit "$GITHUB_REF_NAME" --notes-file dist/RELEASE_NOTES.md
-else
-  gh release create "$GITHUB_REF_NAME" \
-            dist/production-engineering-*.zip \
-            dist/sbom.spdx.json \
-            dist/release-manifest.json \
-            dist/release-validation.json \
-            dist/RELEASE_NOTES.md \
-            dist/SHA256SUMS \
-            --verify-tag \
-            --title "v$RELEASE_VERSION" \
-            --notes-file dist/RELEASE_NOTES.md \
-            "${extra[@]}"
-fi
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes-file dist/RELEASE_NOTES.md
+          else
+            gh release create "$GITHUB_REF_NAME" \
+              dist/production-engineering-*.zip \
+              dist/sbom.spdx.json \
+              dist/release-manifest.json \
+              dist/release-validation.json \
+              dist/RELEASE_NOTES.md \
+              dist/SHA256SUMS \
+              --verify-tag \
+              --title "v$RELEASE_VERSION" \
+              --notes-file dist/RELEASE_NOTES.md \
+              "${extra[@]}"
+          fi
 
       - name: Upload release assets as workflow artifact
         if: always()
