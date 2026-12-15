@@ -1,7 +1,7 @@
 # Agent Compatibility — Test Results
 
-Generated: 2026-12-15T14:26:37+00:00  
-Tested commit: `0f4f6c36ebcf03d9ced0232da7136e0f50a53dd3`
+Generated: 2026-12-15T14:50:31+00:00  
+Tested commit: `d2def1a7ade8682dd89fbb71fc7257e7ab17c303`
 
 Mode: offline (structural + behavioral); runtime only when explicitly recorded.
 
@@ -79,7 +79,7 @@ Summary: pass 4 · partial 1 · manual 1 · checks failed 0/29.
 
 ## Not Verified
 
-- No live agent/model session was executed by this script.
+- This script does not execute a live agent/model session itself. A live session is recorded only when the caller passes --runtime-tested <agent>; the script does not verify that session.
 - Runtime behaviour (answer quality, tool use) is not verified here.
 - Manual-tier agents require pasting Markdown into context; discovery is not applicable.
 - External source review is tracked separately and is not claimed by this report.
@@ -101,5 +101,10 @@ Regenerate this report with:
 python scripts/agent_compatibility_check.py \
   --markdown docs/agent-test-results.md \
   --json /tmp/agent-compatibility.json \
-  --commit "$(git rev-parse HEAD)"
+  --commit "$(git rev-parse HEAD)" \
+  --runtime-tested opencode --runtime-tested codex --runtime-tested copilot
 ```
+
+Drop the `--runtime-tested` flags for every agent that has no recorded
+live session; without them the report shows `partial`/`manual` and
+makes no runtime claim.
