@@ -17,11 +17,19 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 # Everything therefore happens in one layer: install the example deps with the
 # upgraded pip, then uninstall pip itself. No pip means no bom.cdx.json and no
 # vendor.txt in the final image, so there is nothing left to scan and no extra
-# layer to pay for. The uninstall is a no-op to re-run if the base image
-# changes, and the apt upgrade is a no-op once the pin advances.
+# layer to pay for.
+#
+# Two deliberate trade-offs:
+#   - `apt-get upgrade` pulls current Debian security packages, so the image
+#     is not bit-for-bit reproducible from the digest pin. The apt upgrade is
+#     a no-op once the pin advances to a snapshot that already carries them.
+#   - The pip upgrade is a prerequisite for the install step, not a hardening
+#     step: the upgraded pip is what installs the example deps, and it is
+#     removed immediately afterwards. If the base image ever ships without
+#     pip, the `pip install` step fails loudly rather than silently skipping.
 COPY requirements.txt .
 RUN apt-get update \
-    && apt-get upgrade -y --no-install-recommends \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/* \
     && pip install --no-cache-dir --upgrade "pip>=26.3" \
     && pip install --no-cache-dir -r requirements.txt \
