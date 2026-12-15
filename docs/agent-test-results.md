@@ -1,7 +1,7 @@
 # Agent Compatibility — Test Results
 
-Generated: 2026-12-14T08:10:53+00:00  
-Tested commit: `164ef5c66f293fb54f8314d62efc6fdd52ce4ba7` (working tree had uncommitted changes)
+Generated: 2026-12-15T14:26:37+00:00  
+Tested commit: `0f4f6c36ebcf03d9ced0232da7136e0f50a53dd3`
 
 Mode: offline (structural + behavioral); runtime only when explicitly recorded.
 
@@ -47,7 +47,7 @@ Summary: pass 4 · partial 1 · manual 1 · checks failed 0/29.
 
 | Check | Kind | Status | Detail |
 |---|---|---|---|
-| skill_root | structural | pass | .agents\skills\production-engineering |
+| skill_root | structural | pass | .agents/skills/production-engineering |
 | skill_manifest | structural | pass | SKILL.md |
 | manifest_frontmatter | structural | pass |  |
 | manifest_name_matches_directory | structural | pass | production-engineering |
