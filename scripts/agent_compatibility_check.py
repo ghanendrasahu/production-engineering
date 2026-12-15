@@ -656,7 +656,9 @@ def build_report(commit: str, dirty: bool, runtime_tested: set[str]) -> dict:
         "checks_failed": sum(1 for c in all_checks if not c.passed),
         "agents": agents,
         "limitations": [
-            "No live agent/model session was executed by this script.",
+            "This script does not execute a live agent/model session itself. A "
+            "live session is recorded only when the caller passes "
+            "--runtime-tested <agent>; the script does not verify that session.",
             "Runtime behaviour (answer quality, tool use) is not verified here.",
             "Manual-tier agents require pasting Markdown into context; discovery is not applicable.",
             "External source review is tracked separately and is not claimed by this report.",
@@ -766,8 +768,13 @@ def render_markdown(report: dict) -> str:
         "python scripts/agent_compatibility_check.py \\",
         "  --markdown docs/agent-test-results.md \\",
         "  --json /tmp/agent-compatibility.json \\",
-        '  --commit "$(git rev-parse HEAD)"',
+        '  --commit "$(git rev-parse HEAD)" \\',
+        "  --runtime-tested opencode --runtime-tested codex --runtime-tested copilot",
         "```",
+        "",
+        "Drop the `--runtime-tested` flags for every agent that has no recorded",
+        "live session; without them the report shows `partial`/`manual` and",
+        "makes no runtime claim.",
         "",
     ]
     return "\n".join(lines)

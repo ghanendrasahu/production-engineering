@@ -170,7 +170,12 @@ jobs:
             gh release edit "$GITHUB_REF_NAME" --notes-file dist/RELEASE_NOTES.md
           else
             # --target pins the tag to the exact commit that was built,
-            # tested and attested, instead of whatever main points at later.
+            # tested and attested. It must come from the checked-out tree,
+            # not from $GITHUB_SHA: on workflow_dispatch the trigger SHA can
+            # be a different branch, and main can move between the trigger
+            # and the checkout.
+            BUILT_SHA="$(git rev-parse HEAD)"
+            echo "Built from $BUILT_SHA"
             gh release create "$GITHUB_REF_NAME" \
               dist/production-engineering-*.zip \
               dist/sbom.spdx.json \
@@ -179,7 +184,7 @@ jobs:
               dist/RELEASE_NOTES.md \
               dist/SHA256SUMS \
               "${verify_args[@]}" \
-              --target "$GITHUB_SHA" \
+              --target "$BUILT_SHA" \
               --title "v$RELEASE_VERSION" \
               --notes-file dist/RELEASE_NOTES.md \
               "${extra[@]}"

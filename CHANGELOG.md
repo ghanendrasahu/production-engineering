@@ -2,6 +2,49 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Batch-1 source review** — topics 1–8 were checked against primary sources
+  (RFCs, official vendor and project documentation). The review metadata is
+  recorded in `REVIEWED_TOPICS` inside `scripts/generate_topic_catalog.py` and
+  flows into `docs/topic-catalog.json` and `docs/topic-catalog.md`. Five
+  factual corrections were applied to topics 001, 003, and 007; see
+  [`docs/review-matrix.md`](docs/review-matrix.md). This was an **AI-assisted**
+  pass and has **not** been countersigned by a human expert.
+- **pt-BR localization spike** — `docs/i18n/pt-BR/` carries the locale guide
+  and translations of topics 1–5, keeping the English section structure, code
+  blocks, and terms of art. Machine-assisted, pending native-speaker review.
+- **Manual release path** — `.github/workflows/release.yml` accepts
+  `workflow_dispatch` with a `version` input, so the idempotent build/attest/
+  publish path can be verified without pushing a tag. A `republish` input is
+  required before an already-published release's assets are replaced, and the
+  release tag is pinned to the commit that was actually built.
+
+### Fixed
+
+- **CLI CSV export** — `pe_cli export --format csv` no longer fails on topics
+  whose `primary_sources` are objects; each source renders as `title <url>`.
+- **Catalog validation** — `pe_cli validate` now checks the shape of every
+  `primary_sources` entry (a non-empty string, or an object with `title`,
+  `url`, and `retrieved`).
+- **Container image findings** — the distributed-systems example image clears
+  the OS package and pip-vendored dependency findings that the Trivy scan
+  reported, and the scan workflow now reports zero open code-scanning alerts.
+
+### Not Verified in This Change
+
+- Live agent sessions are only claimed when explicitly recorded; see
+  [`docs/agent-test-results.md`](docs/agent-test-results.md) for the current
+  matrix. Claude Code has no recorded session (the local CLI reports no
+  credit) and Cursor is not installed.
+- Batch 1 covered the load-bearing claims in topics 1–8. The remaining 103
+  topics are still `review_status: needs-review` with empty `primary_sources`,
+  and no human expert has countersigned the 8 that are recorded.
+- External links are checked for reachability by a warn-only workflow; a 200
+  response is not a fact-check.
+
 ## [2.1.0] — 2026-12-09
 
 > Release engineering and offline tooling release. No topic IDs, titles, slugs,
@@ -73,6 +116,9 @@ All notable changes to this project are documented here. The format is based on 
   gate.
 
 ### Not Verified in This Change
+
+> The statements in this section describe the state **at the 2.1.0 release**.
+> Later changes are recorded in the `Unreleased` section above.
 
 - No live OpenCode, Claude Code, or Codex session was run for this release;
   the agent suite remains offline structural/behavioral verification and the

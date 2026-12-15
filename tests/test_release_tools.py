@@ -22,9 +22,7 @@ import validate_release  # noqa: E402
 def test_current_tree_passes_release_validation(tmp_path):
     output = tmp_path / "release.json"
     markdown = tmp_path / "release.md"
-    code = validate_release.main(
-        ["--output", str(output), "--markdown", str(markdown)]
-    )
+    code = validate_release.main(["--output", str(output), "--markdown", str(markdown)])
     assert code == 0
     report = json.loads(output.read_text(encoding="utf-8"))
     assert report["status"] == "pass"
@@ -115,16 +113,17 @@ def test_bundle_is_filtered_deterministic_and_manifested(tmp_path):
     zip_path = Path(first["artifact"])
     with zipfile.ZipFile(zip_path) as archive:
         names = archive.namelist()
-        assert f"production-engineering-v{version}/.agents/skills/production-engineering/SKILL.md" in names
+        assert (
+            f"production-engineering-v{version}/.agents/skills/production-engineering/SKILL.md"
+            in names
+        )
         assert f"production-engineering-v{version}/docs/topic-catalog.json" in names
         assert f"production-engineering-v{version}/release-manifest.json" in names
         assert not any("/tests/" in name for name in names)
         assert not any("/.venv/" in name for name in names)
         assert not any(name.endswith("example.db") for name in names)
         manifest = json.loads(
-            archive.read(
-                f"production-engineering-v{version}/release-manifest.json"
-            )
+            archive.read(f"production-engineering-v{version}/release-manifest.json")
         )
     assert manifest["release_version"] == version
     assert manifest["topic_count"] == 111
@@ -172,3 +171,91 @@ def test_release_notes_include_changelog_verification_and_upgrade():
 def test_release_notes_reject_missing_version():
     with pytest.raises(ValueError):
         release_notes.extract_section("0.0.1")
+
+
+def test_review_status_note_matches_the_catalog():
+    """The known-limitations line must be derived from the catalog."""
+    catalog = json.loads(
+        (REPO / "docs" / "topic-catalog.json").read_text(encoding="utf-8")
+    )
+    verified = sum(1 for e in catalog if e["review_status"] == "verified")
+    note = release_notes._review_status_note()
+    assert f"{verified} of {len(catalog)} topics" in note
+    assert "as of this build" in note
+    if verified:
+        assert "No human external reviewer has countersigned" in note
+
+
+def test_review_status_note_survives_a_broken_catalog(tmp_path, monkeypatch):
+    """A missing or non-list catalog must not crash the release notes."""
+    monkeypatch.setattr(release_notes, "REPO", tmp_path)
+    (tmp_path / "docs").mkdir()
+    note = release_notes._review_status_note()
+    assert "could not be read" in note
+
+    (tmp_path / "docs" / "topic-catalog.json").write_text("{not json", encoding="utf-8")
+    assert "could not be read" in release_notes._review_status_note()
+
+    (tmp_path / "docs" / "topic-catalog.json").write_text(
+        json.dumps({"not": "a list"}), encoding="utf-8"
+    )
+    assert "not a JSON list" in release_notes._review_status_note()
+
+
+def test_release_notes_do_not_contradict_the_changelog_section():
+    """The derived review note must not restate the catalog as of an old release.
+
+    The CHANGELOG section for a released version describes that release's
+    state. The known-limitations line describes the catalog as of this build.
+    Both appear in the generated notes, so they must not make contradictory
+    claims about the same topics.
+    """
+    notes = release_notes.render("2.1.0")
+    assert "as of this build" in notes
+    # The historical section keeps its original wording but is scoped to the
+    # release it belongs to.
+    assert "describe the state **at the 2.1.0 release**" in notes
+
+
+def test_source_verification_doc_counts_must_match_the_catalog():
+    """The counts table is checked by the release gate, so it must agree."""
+    check = validate_release.check_review_status_doc()
+    assert check.problems == [], check.problems
+
+
+def test_source_verification_doc_check_detects_stale_counts(tmp_path):
+    """A drifted counts table must be reported, not silently accepted."""
+    repo = tmp_path
+    (repo / "docs").mkdir()
+    (repo / "docs" / "topic-catalog.json").write_text(
+        json.dumps(
+            [
+                {
+                    "id": 1,
+                    "review_status": "verified",
+                    "reviewed_at": "2026-12-14",
+                    "primary_sources": [
+                        {"title": "t", "url": "https://e", "retrieved": "2026-12-14"}
+                    ],
+                },
+                {
+                    "id": 2,
+                    "review_status": "needs-review",
+                    "reviewed_at": None,
+                    "primary_sources": [],
+                },
+            ]
+        ),
+        encoding="utf-8",
+    )
+    (repo / "docs" / "source-verification.md").write_text(
+        "| `review_status: verified` | 99 |\n"
+        "| `review_status: needs-review` | 0 |\n"
+        "| `review_status: unreviewed` | 0 |\n"
+        "| `reviewed_at` non-null | 99 |\n"
+        "| `primary_sources` non-empty | 99 |\n",
+        encoding="utf-8",
+    )
+    check = validate_release.check_review_status_doc(repo)
+    assert check.problems
+    assert any("verified count says 99" in p for p in check.problems)

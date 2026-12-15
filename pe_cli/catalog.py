@@ -223,7 +223,7 @@ def validate_catalog(
                 if not isinstance(source, dict):
                     problems.append(
                         f"topic {topic_id}: primary_sources entries must be strings "
-                        f"or {title, url, retrieved} objects"
+                        "or {title, url, retrieved} objects"
                     )
                     continue
                 for key in ("title", "url", "retrieved"):

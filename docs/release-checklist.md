@@ -11,8 +11,10 @@ rollback procedure: [`docs/releasing.md`](releasing.md).
 - [ ] `docs/releasing.md` release-history row added.
 - [ ] Catalog/index regenerated; drift checks pass.
 - [ ] `audit/vX.Y.Z-audit.md` written with implemented vs unverified scope.
-- [ ] `docs/agent-test-results.md` regenerated at the release commit
-      (offline suite; no live runtime claim).
+- [ ] `docs/agent-test-results.md` regenerated at the release commit. Pass
+      `--runtime-tested <agent>` for every agent whose live session is being
+      claimed in that release, so the report's tier matches the claim. Agents
+      without a recorded session stay `partial`/`manual`.
 - [ ] Dependabot PRs incorporated or explicitly excepted in the audit.
 
 ## Validate locally

@@ -206,7 +206,9 @@ def check_version_metadata(version: str, repo: Path = REPO) -> ReleaseCheck:
             problems.append("CHANGELOG.md release date is not a valid ISO date")
 
     readme_text = _read(readme)
-    match = re.search(r"Current tagged release:\s*\*\*v(\d+\.\d+\.\d+)\*\*", readme_text)
+    match = re.search(
+        r"Current tagged release:\s*\*\*v(\d+\.\d+\.\d+)\*\*", readme_text
+    )
     if not match or match.group(1) != version:
         problems.append(f"README.md current tagged release does not match {version}")
 
@@ -219,7 +221,9 @@ def check_version_metadata(version: str, repo: Path = REPO) -> ReleaseCheck:
         r"(?m)^date-released:\s*\"?(\d{4}-\d{2}-\d{2})\"?\s*$", citation_text
     )
     if heading and citation_date and citation_date.group(1) != heading.group(2):
-        problems.append("CITATION.cff date-released differs from CHANGELOG release date")
+        problems.append(
+            "CITATION.cff date-released differs from CHANGELOG release date"
+        )
 
     if f"| {version} |" not in (repo / "docs" / "releasing.md").read_text(
         encoding="utf-8"
@@ -245,7 +249,9 @@ def check_topics(expected_count: int, repo: Path = REPO) -> ReleaseCheck:
             continue
         number = int(match.group(1))
         if number in seen:
-            problems.append(f"duplicate topic number {number}: {seen[number]}, {path.name}")
+            problems.append(
+                f"duplicate topic number {number}: {seen[number]}, {path.name}"
+            )
         seen[number] = path.name
         if path.name in names:
             problems.append(f"duplicate topic filename: {path.name}")
@@ -464,10 +470,73 @@ def check_review_status(repo: Path = REPO) -> ReleaseCheck:
     return ReleaseCheck("independent review status", warnings=warnings, blocking=False)
 
 
+def check_review_status_doc(repo: Path = REPO) -> ReleaseCheck:
+    """Keep the counts table in docs/source-verification.md in sync.
+
+    The page claims its counts come from the catalog. This check makes that
+    claim enforceable instead of aspirational: if a later review batch changes
+    the catalog and nobody updates the table, the release gate says so.
+    """
+    doc = repo / "docs" / "source-verification.md"
+    if not doc.is_file():
+        return ReleaseCheck(
+            "source verification doc", ["docs/source-verification.md is missing"]
+        )
+    try:
+        entries = load_catalog(repo / "docs" / "topic-catalog.json")
+    except CatalogError as exc:
+        return ReleaseCheck("source verification doc", [str(exc)])
+    text = _read(doc)
+    expected = {
+        "verified": sum(1 for e in entries if e["review_status"] == "verified"),
+        "needs-review": sum(1 for e in entries if e["review_status"] == "needs-review"),
+        "unreviewed": sum(1 for e in entries if e["review_status"] == "unreviewed"),
+        "reviewed_at": sum(1 for e in entries if e.get("reviewed_at")),
+        "sources": sum(1 for e in entries if e.get("primary_sources")),
+    }
+    problems: list[str] = []
+    # Parse the markdown table into (label, count) pairs. The label cell is
+    # compared after stripping backticks, so `review_status: verified` and
+    # `reviewed_at` non-null both match cleanly.
+    rows: dict[str, int] = {}
+    for line in text.splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 2:
+            continue
+        label = cells[0].replace("`", "").strip()
+        if not re.fullmatch(r"\d+", cells[1]):
+            continue
+        rows[label] = int(cells[1])
+    expected_labels = {
+        "review_status: verified": expected["verified"],
+        "review_status: needs-review": expected["needs-review"],
+        "review_status: unreviewed": expected["unreviewed"],
+        "reviewed_at non-null": expected["reviewed_at"],
+        "primary_sources non-empty": expected["sources"],
+    }
+    for label, want in expected_labels.items():
+        if label not in rows:
+            problems.append(
+                f"docs/source-verification.md: no count row found for {label!r}"
+            )
+            continue
+        found = rows[label]
+        if found != want:
+            problems.append(
+                f"docs/source-verification.md: {label} count says {found}, "
+                f"catalog says {want}"
+            )
+    return ReleaseCheck("source verification doc", problems)
+
+
 def check_agent_report(repo: Path = REPO) -> ReleaseCheck:
     path = repo / "docs" / "agent-test-results.md"
     if not path.is_file():
-        return ReleaseCheck("agent compatibility report", ["report is missing"], blocking=False)
+        return ReleaseCheck(
+            "agent compatibility report", ["report is missing"], blocking=False
+        )
     text = _read(path)
     match = re.search(r"Tested commit:\s*`?([0-9a-f]{7,40})`?", text, re.I)
     if not match:
@@ -538,6 +607,7 @@ def build_report(
         check_release_workflow(repo),
         check_agent_report(repo),
         check_review_status(repo),
+        check_review_status_doc(repo),
     ]
     if manifest is not None:
         checks.append(check_manifest(manifest, version, expected_count))
@@ -549,9 +619,7 @@ def build_report(
         for problem in check.problems
     ]
     warnings = [
-        f"{check.name}: {warning}"
-        for check in checks
-        for warning in check.warnings
+        f"{check.name}: {warning}" for check in checks for warning in check.warnings
     ]
     return {
         "schema_version": "1.0",
@@ -640,7 +708,9 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"Release validation — v{version}")
     for check in report["checks"]:
-        print(f"  {check['status'].upper():<4} {check['name']} (blocking={check['blocking']})")
+        print(
+            f"  {check['status'].upper():<4} {check['name']} (blocking={check['blocking']})"
+        )
         for problem in check["problems"]:
             print(f"       - {problem}")
     for warning in report["warnings"]:

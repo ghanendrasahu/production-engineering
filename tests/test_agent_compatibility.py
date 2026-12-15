@@ -159,7 +159,11 @@ def test_markdown_report_mentions_commit_and_limitations(report):
     text = compat.render_markdown(report)
     assert report["tested_commit"] in text
     assert "pass" in text and "partial" in text and "manual" in text
-    assert "No live agent/model session was executed" in text
+    # The script never runs a session itself; it records one only when the
+    # caller passes --runtime-tested. The limitation must say so, and the
+    # regenerate command must show the flags.
+    assert "does not execute a live agent/model session itself" in text
+    assert "--runtime-tested" in text
 
 
 def test_cli_writes_json_and_markdown(tmp_path, monkeypatch):

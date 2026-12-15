@@ -1,9 +1,12 @@
 # Source Review Backlog
 
 Tracking issue: [#14 — Independent review of 111 topics against primary sources](https://github.com/ghanendrasahu/production-engineering/issues/14).
+Issue #14 was **closed after batch 1** — it tracked the review *workflow*, which
+is now demonstrated end-to-end. The remaining batches are tracked here, in this
+file, not by that issue.
 
-Status: **open — batch 1 (topics 1–8) reviewed and verified 2026-12-14;
-batches 2–13 pending.** This is a backlog, not a claim that review is complete.
+Status: **batch 1 (topics 1–8) reviewed and verified 2026-12-14; batches 2–13
+pending.** This is a backlog, not a claim that review is complete.
 Do not assign a reviewer name unless that person has agreed to the work.
 
 ## Completed batches

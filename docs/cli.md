@@ -92,9 +92,13 @@ python -m pe_cli export --format csv --category J --output incidents.csv
 stderr so pipelines can keep stdout clean.
 
 CSV columns: `id`, `title`, `category`, `path`, `difficulty`, `maturity`,
-`roles` (`;`-joined), `primary_sources` (`;`-joined; each source is rendered
-as `title <url>`, or as the bare string for topics with no recorded review),
-`reviewed_at`, `review_status`, `summary`.
+`roles` (`;`-joined), `primary_sources` (`;`-joined), `reviewed_at`,
+`review_status`, `summary`.
+
+`primary_sources` entries are objects (`{title, url, retrieved}`) for reviewed
+topics; each renders as `title <url>`. A topic with no recorded review has an
+empty `primary_sources` list and therefore an empty cell. A plain-string
+entry, if one is ever added, is rendered verbatim.
 
 ### `validate`
 

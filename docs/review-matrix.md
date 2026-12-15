@@ -9,7 +9,7 @@ Method (honest scope, updated 2026-12-14):
 - **Fact-check status**:
   - **Verified against primary sources (2026-11-08 pass)**: SRE burn-rate alerting (Google SRE Workbook ch.5: 14.4x/1h long+5m short page, 6x/6h+30m page, 1x/3d+6h ticket); SLO error-budget arithmetic (corrected to 43.2 min at 99.9% / 21.6 min at 99.95% per 30d); WHATWG HTML SSE spec (RFC6202 error fixed); HTTP/2 Rapid Reset CVE id; Raft election-timer range; PostgreSQL `SELECT ... FOR UPDATE SKIP LOCKED` pattern; Prometheus histogram function names; TLS 1.3 cipher suites listed.
   - **Not fact-checked line-by-line**: narrative production scenarios (illustrative, labeled as such), latency/QPS figures in examples (representative industry values, not benchmarks), legal figures (Capital One SSRF exposure, ~$190M reported).
-- **✅ Structure | ✅ Internal links | — external links warn-only | ⏳ per-topic review: batch 1 (topics 1–8) verified 2026-12-14; batches 2–13 pending; tracked in issue #14.**
+- **✅ Structure | ✅ Internal links | — external links warn-only | ⏳ per-topic review: batch 1 (topics 1–8) verified 2026-12-14; batches 2–13 pending; tracked in [`docs/source-review-backlog.md`](source-review-backlog.md).**
 
 | # | Topic | Cat | Structure | Links | Fact depth |
 |---|---|---|---|---|---|

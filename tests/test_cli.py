@@ -14,6 +14,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
 from pe_cli import __version__  # noqa: E402
+from pe_cli.catalog import load_catalog, validate_catalog  # noqa: E402
 from pe_cli.cli import main  # noqa: E402
 
 REQUIRED_BUNDLES = {"backend", "sre", "platform", "incident", "security", "ai"}
@@ -158,6 +159,53 @@ def test_validate_command(capsys):
     assert report["status"] == "pass"
     assert report["topics"] == 111
     assert report["problems"] == []
+
+
+def _catalog_entry() -> dict:
+    entry = dict(load_catalog(REPO / "docs" / "topic-catalog.json")[0])
+    return entry
+
+
+def test_validate_catalog_accepts_the_real_catalog():
+    entries = load_catalog(REPO / "docs" / "topic-catalog.json")
+    assert validate_catalog(entries, repo=REPO) == []
+
+
+def test_validate_catalog_rejects_malformed_primary_sources():
+    """A malformed source entry must be reported, not crash the validator."""
+    entry = _catalog_entry()
+
+    entry["primary_sources"] = [123]
+    problems = validate_catalog([entry], repo=REPO, expected_count=1)
+    assert any("primary_sources entries must be strings" in p for p in problems)
+
+    entry["primary_sources"] = ["   "]
+    problems = validate_catalog([entry], repo=REPO, expected_count=1)
+    assert any("primary_sources entries must be non-empty" in p for p in problems)
+
+    entry["primary_sources"] = [{"title": "t"}]
+    problems = validate_catalog([entry], repo=REPO, expected_count=1)
+    assert any("non-empty string 'url'" in p for p in problems)
+    assert any("non-empty string 'retrieved'" in p for p in problems)
+
+    entry["primary_sources"] = [
+        {"title": "t", "url": "ftp://example.com", "retrieved": "2026-12-14"}
+    ]
+    problems = validate_catalog([entry], repo=REPO, expected_count=1)
+    assert any("url must be http(s)" in p for p in problems)
+
+    entry["primary_sources"] = [
+        {"title": "t", "url": "https://example.com", "retrieved": "14/12/2026"}
+    ]
+    problems = validate_catalog([entry], repo=REPO, expected_count=1)
+    assert any("retrieved must be YYYY-MM-DD" in p for p in problems)
+
+
+def test_validate_catalog_accepts_string_primary_sources():
+    entry = _catalog_entry()
+    entry["primary_sources"] = ["https://example.com/spec"]
+    problems = validate_catalog([entry], repo=REPO, expected_count=1)
+    assert not [p for p in problems if "primary_sources" in p], problems
 
 
 def test_version_command(capsys):

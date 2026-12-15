@@ -115,16 +115,49 @@ def test_reviewed_topics_agree_with_the_catalog(catalog):
 
     catalog_ids = {entry["id"] for entry in catalog}
     assert set(gen.REVIEWED_TOPICS) <= catalog_ids
+    # The reviewed set must be exactly the topics the catalog calls verified.
+    verified_ids = {e["id"] for e in catalog if e["review_status"] == "verified"}
+    assert set(gen.REVIEWED_TOPICS) == verified_ids
 
 
 def test_every_verified_catalog_topic_has_sources(catalog):
+    """A verified topic must carry a date and at least one usable source.
+
+    Sources may be objects or plain strings (the catalog validator allows
+    both), so this checks the shape that both satisfy.
+    """
     for entry in catalog:
-        if entry["review_status"] == "verified":
-            assert entry["reviewed_at"], entry["id"]
-            assert entry["primary_sources"], entry["id"]
-            for source in entry["primary_sources"]:
-                assert source["url"].startswith(("http://", "https://")), source
-                assert source["retrieved"], source
+        if entry["review_status"] != "verified":
+            continue
+        assert entry["reviewed_at"], entry["id"]
+        assert entry["primary_sources"], entry["id"]
+        for source in entry["primary_sources"]:
+            if isinstance(source, str):
+                assert source.strip(), entry["id"]
+                continue
+            assert source["url"].startswith(("http://", "https://")), source
+            assert source["retrieved"], source
+            assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", source["retrieved"]), source
+
+
+def test_reviewed_topics_reference_existing_topic_files(catalog):
+    """Every REVIEWED_TOPICS id must point at a real topic file on disk.
+
+    The catalog is generated from the same dict, so comparing ids to the
+    catalog is circular. This checks the stronger property: the reviewed
+    topic ids really are topic files with the expected frontmatter.
+    """
+    sys.path.insert(0, str(REPO / "scripts"))
+    import generate_topic_catalog as gen
+
+    by_id = {entry["id"]: entry for entry in catalog}
+    for topic_id in gen.REVIEWED_TOPICS:
+        entry = by_id[topic_id]
+        path = REPO / entry["path"]
+        assert path.is_file(), f"reviewed topic {topic_id} has no topic file"
+        text = path.read_text(encoding="utf-8")
+        assert f"topic: {topic_id}\n" in text
+        assert f"title: {entry['title']}\n" in text
 
 
 def test_catalog_titles_categories_and_summaries(catalog):

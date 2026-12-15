@@ -138,7 +138,12 @@ def render(
 
 
 def _review_status_note() -> str:
-    """Describe the catalog's review state, derived from the catalog itself."""
+    """Describe the catalog's review state, derived from the catalog itself.
+
+    The wording is scoped to "the catalog as of this build" so it cannot be
+    read as contradicting the historical CHANGELOG section for an older
+    release, which describes the state at that release.
+    """
     catalog = REPO / "docs" / "topic-catalog.json"
     try:
         entries = json.loads(catalog.read_text(encoding="utf-8"))
@@ -147,17 +152,34 @@ def _review_status_note() -> str:
             "The topic catalog could not be read, so its review state is not "
             "stated here; see `docs/topic-catalog.json`."
         )
-    verified = [e for e in entries if e.get("review_status") == "verified"]
-    pending = [e for e in entries if e.get("review_status") != "verified"]
+    if not isinstance(entries, list):
+        return (
+            "The topic catalog is not a JSON list, so its review state is not "
+            "stated here; see `docs/topic-catalog.json`."
+        )
+    verified = [
+        e
+        for e in entries
+        if isinstance(e, dict) and e.get("review_status") == "verified"
+    ]
+    pending = [
+        e
+        for e in entries
+        if isinstance(e, dict) and e.get("review_status") != "verified"
+    ]
     if not verified:
         return (
-            f"All {len(entries)} topics remain `review_status: needs-review` with "
-            "empty `primary_sources` until a review is recorded."
+            f"In the topic catalog as of this build, all {len(entries)} topics "
+            "remain `review_status: needs-review` with empty `primary_sources` "
+            "until a review is recorded."
         )
+    statuses = sorted({e.get("review_status", "") for e in pending})
+    status_text = ", ".join(f"`{s}`" for s in statuses if s) or "unreviewed"
     return (
-        f"{len(verified)} of {len(entries)} topics carry a recorded source review "
+        f"In the topic catalog as of this build, {len(verified)} of "
+        f"{len(entries)} topics carry a recorded source review "
         "(`review_status: verified` with `primary_sources`); the remaining "
-        f"{len(pending)} are still `review_status: needs-review` with empty "
+        f"{len(pending)} are still {status_text} with empty "
         "`primary_sources`. No human external reviewer has countersigned any of them."
     )
 

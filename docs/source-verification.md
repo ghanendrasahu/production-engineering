@@ -17,9 +17,12 @@ prove from what a reviewer still needs to do.
 | `reviewed_at` non-null | 8 | batch 1 review date |
 | `primary_sources` non-empty | 8 | batch 1 source lists |
 
-These counts are generated from the catalog, not asserted by hand. The release
-validator warns when topics remain `needs-review`; that is expected for the
-103 topics outside batch 1 and is not a release blocker.
+These counts are checked against the catalog by the release gate
+(`scripts/validate_release.py` → `source verification doc`), so a later review
+batch that changes the catalog without updating this table fails the build
+instead of silently going stale. The release validator warns when topics remain
+`needs-review`; that is expected for the 103 topics outside batch 1 and is not
+a release blocker.
 
 ## What Has Been Verified
 
@@ -85,6 +88,8 @@ gate.
 ## Backlog
 
 The batch plan and checklist live in
-[`docs/source-review-backlog.md`](source-review-backlog.md). The tracking issue
-is [#14](https://github.com/ghanendrasahu/production-engineering/issues/14),
-which was closed after batch 1; batches 2–13 remain to be done.
+[`docs/source-review-backlog.md`](source-review-backlog.md). Issue
+[#14](https://github.com/ghanendrasahu/production-engineering/issues/14) tracked
+the review *workflow* and was closed after batch 1 demonstrated it
+end-to-end; batches 2–13 remain to be done and are tracked in that backlog
+file.
