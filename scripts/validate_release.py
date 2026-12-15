@@ -498,8 +498,20 @@ def check_review_status_doc(repo: Path = REPO) -> ReleaseCheck:
     # Parse the markdown table into (label, count) pairs. The label cell is
     # compared after stripping backticks, so `review_status: verified` and
     # `reviewed_at` non-null both match cleanly.
+    #
+    # Only the table under "## Current Counts" is parsed, so an unrelated
+    # table elsewhere in the page cannot supply or shadow a count. A
+    # duplicated label inside that table is reported rather than silently
+    # resolved last-wins.
+    section = re.search(r"(?ms)^## Current Counts\s*\n(.*?)(?=^## |\Z)", text)
+    if section is None:
+        return ReleaseCheck(
+            "source verification doc",
+            ["docs/source-verification.md: no '## Current Counts' section"],
+        )
     rows: dict[str, int] = {}
-    for line in text.splitlines():
+    duplicates: list[str] = []
+    for line in section.group(1).splitlines():
         if not line.startswith("|"):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
@@ -508,7 +520,14 @@ def check_review_status_doc(repo: Path = REPO) -> ReleaseCheck:
         label = cells[0].replace("`", "").strip()
         if not re.fullmatch(r"\d+", cells[1]):
             continue
+        if label in rows:
+            duplicates.append(label)
+            continue
         rows[label] = int(cells[1])
+    for label in duplicates:
+        problems.append(
+            f"docs/source-verification.md: duplicate count row for {label!r}"
+        )
     expected_labels = {
         "review_status: verified": expected["verified"],
         "review_status: needs-review": expected["needs-review"],

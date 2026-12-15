@@ -20,11 +20,11 @@ Offline tooling and release-integrity release:
 
 | Item | Tracking | Notes |
 |---|---|---|
-| Independent per-topic source review | Issue #14, [`docs/source-review-backlog.md`](docs/source-review-backlog.md) | Batch review against primary sources; record `primary_sources`/`reviewed_at` only when done |
-| Localization (first language) | Issue #15, [`docs/localization.md`](docs/localization.md) | Volunteer-led pt-BR first; glossary keeps terms of art in English |
-| Additional runnable examples | Issue #16 | Only when CI-verifiable locally or on GitHub-hosted runners |
+| Independent per-topic source review | [`docs/source-review-backlog.md`](docs/source-review-backlog.md) (issue #14 closed after batch 1) | Batch review against primary sources; record `primary_sources`/`reviewed_at` only when done |
+| Localization (first language) | Issue #15 (closed after the pt-BR spike), [`docs/localization.md`](docs/localization.md) | Volunteer-led pt-BR first; glossary keeps terms of art in English |
+| Additional runnable examples | Issue #16 (closed) | Only when CI-verifiable locally or on GitHub-hosted runners |
 | Live agent runtime runs | [`docs/supported-agents.md`](docs/supported-agents.md) | Recorded via `--runtime-tested` only after a real session; offline suite stays the default |
-| Real (anonymized) case studies | Issue #18 | Replaces synthetic training examples only with verified submissions |
+| Real (anonymized) case studies | Issue #18 (closed — submissions still welcome) | Replaces synthetic training examples only with verified submissions |
 
 ## Principles
 

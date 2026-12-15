@@ -122,13 +122,17 @@ def test_no_absolute_personal_paths_in_docs():
 
 
 def _direct_string_display_elements(tree):
-    """Yield (start_line, end_line) for direct string-literal elements of
+    """Yield the source span of direct string-literal elements of
     list/set/tuple displays.
 
     CodeQL's ``py/implicit-string-concatenation-in-list`` fires when such an
     element is formed by implicitly concatenating two or more string
     literals. CPython folds ``"a" "b"`` into one ``ast.Constant``, so the AST
     alone cannot see the split; the token stream can.
+
+    The span is ``(start_line, start_col, end_line, end_col)`` so that a
+    token on the element's last line but *after* it (a trailing comma or a
+    closing bracket) is not mistaken for part of the element.
     """
     import ast
 
@@ -139,7 +143,14 @@ def _direct_string_display_elements(tree):
         def _record(self, node):
             for element in getattr(node, "elts", []):
                 if isinstance(element, ast.Constant) and isinstance(element.value, str):
-                    self.elements.append((element.lineno, element.end_lineno))
+                    self.elements.append(
+                        (
+                            element.lineno,
+                            element.col_offset,
+                            element.end_lineno,
+                            element.end_col_offset,
+                        )
+                    )
 
         def visit_List(self, node):
             self._record(node)
@@ -158,6 +169,63 @@ def _direct_string_display_elements(tree):
     return visitor.elements
 
 
+def _pos_at_or_after(a, b):
+    """True when position a is at or after position b."""
+    return a[0] > b[0] or (a[0] == b[0] and a[1] >= b[1])
+
+
+def _pos_at_or_before(a, b):
+    """True when position a is at or before position b."""
+    return a[0] < b[0] or (a[0] == b[0] and a[1] <= b[1])
+
+
+def _find_implicit_concat_offenders(source: str):
+    """Return the offending spans of implicit string concatenation inside a
+    list/set/tuple display.
+
+    A direct string-literal element is by definition exactly ONE string
+    literal. CPython folds ``"a" "b"`` into a single ``ast.Constant``, so an
+    element whose source span contains two or more STRING tokens is an
+    implicit concatenation. The span test is positional, not line-based, so
+    a trailing comma or closing bracket on the same line is excluded.
+    """
+    import ast
+    import io
+    import tokenize
+
+    try:
+        tree = ast.parse(source)
+        tokens = list(tokenize.generate_tokens(io.StringIO(source).readline))
+    except (SyntaxError, tokenize.TokenError):  # pragma: no cover
+        return []
+
+    strings = [t for t in tokens if t.type == tokenize.STRING]
+    if not strings:
+        return []
+
+    offenders = []
+    for start_line, start_col, end_line, end_col in _direct_string_display_elements(
+        tree
+    ):
+        span_start = (start_line, start_col)
+        span_end = (end_line, end_col)
+        inside = [
+            t
+            for t in strings
+            if _pos_at_or_after(t.start, span_start)
+            and _pos_at_or_before(t.end, span_end)
+        ]
+        if len(inside) >= 2:
+            offenders.append(
+                (
+                    inside[0].start[0],
+                    inside[-1].end[0],
+                    "".join(t.string for t in inside)[:60],
+                )
+            )
+    return offenders
+
+
 def test_no_implicit_string_concatenation_in_list_literals():
     """Guard the CodeQL rule py/implicit-string-concatenation-in-list.
 
@@ -165,54 +233,50 @@ def test_no_implicit_string_concatenation_in_list_literals():
     built by implicit concatenation is almost always a missing comma. Use an
     explicit ``+`` instead.
     """
-    import ast
-    import io
-    import tokenize
-
     offenders: list[str] = []
-    for path in sorted(REPO.rglob("*.py")):
-        rel = path.relative_to(REPO)
-        if any(
-            part in {".git", ".venv", "__pycache__", "node_modules"}
-            for part in rel.parts
-        ):
+    for rel in TRACKED:
+        if not rel.endswith(".py"):
+            continue
+        path = REPO / rel
+        if not path.is_file():
             continue
         source = path.read_text(encoding="utf-8")
-        try:
-            tree = ast.parse(source)
-            tokens = list(tokenize.generate_tokens(io.StringIO(source).readline))
-        except (SyntaxError, tokenize.TokenError):  # pragma: no cover
-            continue
-        strings = [t for t in tokens if t.type == tokenize.STRING]
-        if not strings:
-            continue
-        for start_line, end_line in _direct_string_display_elements(tree):
-            inside = [
-                t for t in strings if t.start[0] >= start_line and t.end[0] <= end_line
-            ]
-            for i in range(len(inside) - 1):
-                first, second = inside[i], inside[i + 1]
-                between = [
-                    t
-                    for t in tokens
-                    if t.start[0] >= first.start[0]
-                    and t.end[0] <= second.end[0]
-                    and t.type
-                    not in (
-                        tokenize.STRING,
-                        tokenize.NL,
-                        tokenize.COMMENT,
-                        tokenize.INDENT,
-                        tokenize.DEDENT,
-                        tokenize.ENCODING,
-                    )
-                ]
-                if not between:
-                    offenders.append(
-                        f"{rel}:{first.start[0]}-{second.end[0]} "
-                        f"{(first.string + second.string)[:60]!r}"
-                    )
-                    break
+        for start, end, text in _find_implicit_concat_offenders(source):
+            offenders.append(f"{rel}:{start}-{end} {text!r}")
     assert not offenders, "implicit string concatenation in a list element:\n" + (
         "\n".join(offenders)
     )
+
+
+def test_implicit_concat_detector_catches_every_form():
+    """The guard above must not have false negatives.
+
+    Each case here is an implicit concatenation inside a list/set/tuple
+    display and must be reported. If the detector's logic regresses, this
+    test fails before the repo-wide guard silently passes.
+    """
+    cases = {
+        "single line list": 'x = ["a" "b"]\n',
+        "single line list with comma": 'x = ["a" "b",]\n',
+        "single line set": 'x = {"a" "b"}\n',
+        "single line tuple": 'x = ("a" "b",)\n',
+        "two lines": 'x = [\n    "a"\n    "b",\n]\n',
+        "three lines": 'x = [\n    "a"\n    "b"\n    "c",\n]\n',
+        "leading whitespace": 'x = [\n        "a"\n        "b",\n]\n',
+    }
+    for label, source in cases.items():
+        offenders = _find_implicit_concat_offenders(source)
+        assert offenders, f"detector missed: {label} ({source!r})"
+
+    # Negative controls: these must NOT be reported.
+    negatives = {
+        "single literal": 'x = ["ab"]\n',
+        "explicit plus": 'x = ["a" + "b"]\n',
+        "comma separated": 'x = ["a", "b"]\n',
+        "f-string": 'x = [f"a{1}b"]\n',
+        "not in a list": 'x = "a" "b"\n',
+        "call argument": 'f("a" "b")\n',
+    }
+    for label, source in negatives.items():
+        offenders = _find_implicit_concat_offenders(source)
+        assert not offenders, f"detector false positive: {label} ({source!r})"

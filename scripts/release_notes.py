@@ -168,13 +168,34 @@ def _review_status_note() -> str:
         if isinstance(e, dict) and e.get("review_status") != "verified"
     ]
     if not verified:
+        statuses = sorted(
+            {
+                str(e.get("review_status"))
+                for e in pending
+                if e.get("review_status") is not None
+            }
+        )
+        status_text = ", ".join(f"`{s}`" for s in statuses) or "unreviewed"
         return (
             f"In the topic catalog as of this build, all {len(entries)} topics "
-            "remain `review_status: needs-review` with empty `primary_sources` "
-            "until a review is recorded."
+            f"are still {status_text} with empty `primary_sources` until a "
+            "review is recorded."
         )
-    statuses = sorted({e.get("review_status", "") for e in pending})
-    status_text = ", ".join(f"`{s}`" for s in statuses if s) or "unreviewed"
+    if not pending:
+        return (
+            f"In the topic catalog as of this build, all {len(entries)} topics "
+            "carry a recorded source review (`review_status: verified` with "
+            "`primary_sources`). No human external reviewer has countersigned "
+            "any of them."
+        )
+    statuses = sorted(
+        {
+            str(e.get("review_status"))
+            for e in pending
+            if e.get("review_status") is not None
+        }
+    )
+    status_text = ", ".join(f"`{s}`" for s in statuses) or "unreviewed"
     return (
         f"In the topic catalog as of this build, {len(verified)} of "
         f"{len(entries)} topics carry a recorded source review "

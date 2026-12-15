@@ -249,6 +249,7 @@ def test_source_verification_doc_check_detects_stale_counts(tmp_path):
         encoding="utf-8",
     )
     (repo / "docs" / "source-verification.md").write_text(
+        "## Current Counts\n\n"
         "| `review_status: verified` | 99 |\n"
         "| `review_status: needs-review` | 0 |\n"
         "| `review_status: unreviewed` | 0 |\n"
@@ -259,3 +260,122 @@ def test_source_verification_doc_check_detects_stale_counts(tmp_path):
     check = validate_release.check_review_status_doc(repo)
     assert check.problems
     assert any("verified count says 99" in p for p in check.problems)
+
+
+def _write_review_doc(repo, body: str, counts: str) -> None:
+    (repo / "docs").mkdir(exist_ok=True)
+    (repo / "docs" / "topic-catalog.json").write_text(counts, encoding="utf-8")
+    (repo / "docs" / "source-verification.md").write_text(body, encoding="utf-8")
+
+
+TWO_TOPIC_CATALOG = json.dumps(
+    [
+        {
+            "id": 1,
+            "review_status": "verified",
+            "reviewed_at": "2026-12-14",
+            "primary_sources": [
+                {"title": "t", "url": "https://e", "retrieved": "2026-12-14"}
+            ],
+        },
+        {
+            "id": 2,
+            "review_status": "needs-review",
+            "reviewed_at": None,
+            "primary_sources": [],
+        },
+    ]
+)
+
+
+def test_source_verification_doc_check_requires_the_counts_section(tmp_path):
+    """A page without the counts table must fail, not silently pass."""
+    _write_review_doc(
+        tmp_path,
+        "# Source Verification\n\nNo table here.\n",
+        TWO_TOPIC_CATALOG,
+    )
+    check = validate_release.check_review_status_doc(tmp_path)
+    assert check.problems
+    assert any("Current Counts" in p for p in check.problems)
+
+
+def test_source_verification_doc_check_rejects_duplicate_rows(tmp_path):
+    """A duplicated count row must be reported, not resolved last-wins."""
+    _write_review_doc(
+        tmp_path,
+        "## Current Counts\n\n"
+        "| `review_status: verified` | 1 |\n"
+        "| `review_status: verified` | 99 |\n"
+        "| `review_status: needs-review` | 1 |\n"
+        "| `review_status: unreviewed` | 0 |\n"
+        "| `reviewed_at` non-null | 1 |\n"
+        "| `primary_sources` non-empty | 1 |\n",
+        TWO_TOPIC_CATALOG,
+    )
+    check = validate_release.check_review_status_doc(tmp_path)
+    assert check.problems
+    assert any("duplicate count row" in p for p in check.problems)
+
+
+def test_source_verification_doc_check_ignores_other_tables(tmp_path):
+    """A same-looking row in another section must not supply a count."""
+    _write_review_doc(
+        tmp_path,
+        "## Current Counts\n\n"
+        "| `review_status: verified` | 1 |\n"
+        "| `review_status: needs-review` | 1 |\n"
+        "| `review_status: unreviewed` | 0 |\n"
+        "| `reviewed_at` non-null | 1 |\n"
+        "| `primary_sources` non-empty | 1 |\n"
+        "\n## Something Else\n\n"
+        "| `review_status: verified` | 99 |\n",
+        TWO_TOPIC_CATALOG,
+    )
+    check = validate_release.check_review_status_doc(tmp_path)
+    assert check.problems == [], check.problems
+
+
+def test_review_status_note_handles_all_verified(tmp_path, monkeypatch):
+    """When every topic is reviewed there is nothing left pending."""
+    monkeypatch.setattr(release_notes, "REPO", tmp_path)
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "topic-catalog.json").write_text(
+        json.dumps([{"review_status": "verified"}]), encoding="utf-8"
+    )
+    note = release_notes._review_status_note()
+    assert "all 1 topics" in note
+    assert "the remaining 0" not in note
+
+
+def test_review_status_note_handles_a_null_review_status(tmp_path, monkeypatch):
+    """A catalog entry with review_status: null must not crash the note."""
+    monkeypatch.setattr(release_notes, "REPO", tmp_path)
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "topic-catalog.json").write_text(
+        json.dumps(
+            [
+                {"review_status": "verified"},
+                {"review_status": None},
+                {"review_status": "needs-review"},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    note = release_notes._review_status_note()
+    assert "1 of 3 topics" in note
+    assert "`needs-review`" in note
+
+
+def test_review_status_note_handles_no_verified_topics(tmp_path, monkeypatch):
+    """With nothing verified the note must not claim needs-review blindly."""
+    monkeypatch.setattr(release_notes, "REPO", tmp_path)
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "topic-catalog.json").write_text(
+        json.dumps([{"review_status": "unreviewed"}, {"review_status": None}]),
+        encoding="utf-8",
+    )
+    note = release_notes._review_status_note()
+    assert "all 2 topics" in note
+    assert "`unreviewed`" in note
+    assert "`needs-review`" not in note

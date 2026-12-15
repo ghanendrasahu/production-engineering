@@ -1,7 +1,7 @@
 # Agent Compatibility — Test Results
 
-Generated: 2026-12-15T14:50:31+00:00  
-Tested commit: `d2def1a7ade8682dd89fbb71fc7257e7ab17c303`
+Generated: 2026-12-15T15:22:28+00:00  
+Tested commit: `edb813fe84219965457803d13ea87f800d513719` (working tree had uncommitted changes)
 
 Mode: offline (structural + behavioral); runtime only when explicitly recorded.
 
