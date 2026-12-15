@@ -656,9 +656,9 @@ def build_report(commit: str, dirty: bool, runtime_tested: set[str]) -> dict:
         "checks_failed": sum(1 for c in all_checks if not c.passed),
         "agents": agents,
         "limitations": [
-            "This script does not execute a live agent/model session itself. A "
-            "live session is recorded only when the caller passes "
-            "--runtime-tested <agent>; the script does not verify that session.",
+            "This script does not execute a live agent/model session itself. "
+            + "A live session is recorded only when the caller passes "
+            + "--runtime-tested <agent>; the script does not verify that session.",
             "Runtime behaviour (answer quality, tool use) is not verified here.",
             "Manual-tier agents require pasting Markdown into context; discovery is not applicable.",
             "External source review is tracked separately and is not claimed by this report.",
