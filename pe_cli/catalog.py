@@ -144,7 +144,9 @@ def search(
     return [entry for _, entry in results]
 
 
-def find_by_id(entries: Iterable[dict[str, Any]], topic_id: int) -> dict[str, Any] | None:
+def find_by_id(
+    entries: Iterable[dict[str, Any]], topic_id: int
+) -> dict[str, Any] | None:
     for entry in entries:
         if entry.get("id") == topic_id:
             return entry
@@ -198,12 +200,10 @@ def validate_catalog(
             problems.append(f"topic {topic_id}: invalid maturity {entry['maturity']!r}")
         if entry["review_status"] not in ALLOWED_REVIEW_STATUS:
             problems.append(
-                f"topic {topic_id}: invalid review_status "
-                f"{entry['review_status']!r}"
+                f"topic {topic_id}: invalid review_status {entry['review_status']!r}"
             )
         if entry["reviewed_at"] is not None and not (
-            isinstance(entry["reviewed_at"], str)
-            and _is_iso_date(entry["reviewed_at"])
+            isinstance(entry["reviewed_at"], str) and _is_iso_date(entry["reviewed_at"])
         ):
             problems.append(f"topic {topic_id}: reviewed_at must be null or YYYY-MM-DD")
         if not isinstance(entry["roles"], list) or not all(
@@ -212,6 +212,39 @@ def validate_catalog(
             problems.append(f"topic {topic_id}: roles must be a list of strings")
         if not isinstance(entry["primary_sources"], list):
             problems.append(f"topic {topic_id}: primary_sources must be a list")
+        else:
+            for source in entry["primary_sources"]:
+                if isinstance(source, str):
+                    if not source.strip():
+                        problems.append(
+                            f"topic {topic_id}: primary_sources entries must be non-empty"
+                        )
+                    continue
+                if not isinstance(source, dict):
+                    problems.append(
+                        f"topic {topic_id}: primary_sources entries must be strings "
+                        f"or {title, url, retrieved} objects"
+                    )
+                    continue
+                for key in ("title", "url", "retrieved"):
+                    value = source.get(key)
+                    if not isinstance(value, str) or not value.strip():
+                        problems.append(
+                            f"topic {topic_id}: primary_sources entry needs a "
+                            f"non-empty string {key!r}"
+                        )
+                url = source.get("url")
+                if isinstance(url, str) and url.strip():
+                    if not url.startswith(("http://", "https://")):
+                        problems.append(
+                            f"topic {topic_id}: primary_sources url must be http(s): {url!r}"
+                        )
+                retrieved = source.get("retrieved")
+                if isinstance(retrieved, str) and retrieved.strip():
+                    if not _is_iso_date(retrieved.strip()):
+                        problems.append(
+                            f"topic {topic_id}: primary_sources retrieved must be YYYY-MM-DD"
+                        )
         if not isinstance(entry["summary"], str) or not entry["summary"].strip():
             problems.append(f"topic {topic_id}: summary must be non-empty")
 

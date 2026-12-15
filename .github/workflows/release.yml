@@ -14,6 +14,11 @@ on:
         required: false
         default: ""
         type: string
+      republish:
+        description: "Replace the assets of an already-published release (manual runs only)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -139,6 +144,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
+          REPUBLISH: ${{ github.event_name == 'workflow_dispatch' && inputs.republish || 'false' }}
         run: |
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
             # Manual dispatch: there is no tag, so publish to v<version> and do
@@ -153,9 +159,18 @@ jobs:
             *-*) extra+=(--prerelease) ;;
           esac
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            # Replacing the assets of an already-published release would
+            # silently desync it from the tag it was built from, so a manual
+            # run must opt in explicitly.
+            if [[ "$EVENT_NAME" == "workflow_dispatch" && "$REPUBLISH" != "true" ]]; then
+              echo "::error::Release $GITHUB_REF_NAME already exists. Re-run with the 'republish' input set to true to replace its assets."
+              exit 1
+            fi
             gh release upload "$GITHUB_REF_NAME" dist/* --clobber
             gh release edit "$GITHUB_REF_NAME" --notes-file dist/RELEASE_NOTES.md
           else
+            # --target pins the tag to the exact commit that was built,
+            # tested and attested, instead of whatever main points at later.
             gh release create "$GITHUB_REF_NAME" \
               dist/production-engineering-*.zip \
               dist/sbom.spdx.json \
@@ -164,6 +179,7 @@ jobs:
               dist/RELEASE_NOTES.md \
               dist/SHA256SUMS \
               "${verify_args[@]}" \
+              --target "$GITHUB_SHA" \
               --title "v$RELEASE_VERSION" \
               --notes-file dist/RELEASE_NOTES.md \
               "${extra[@]}"

@@ -100,6 +100,35 @@ def test_export_csv(capsys):
     assert {row["id"] for row in rows} == {"109", "110", "111"}
 
 
+def test_export_csv_handles_reviewed_topics_with_dict_sources(capsys):
+    """Topics 1-8 carry primary_sources as {title, url, retrieved} objects.
+
+    Exporting them must not crash and must render each source into a flat
+    cell, so the CSV stays parseable.
+    """
+    code, out, err = run(capsys, "export", "--format", "csv", "--limit", "8")
+    assert code == 0, err
+    rows = list(csv.DictReader(out.splitlines()))
+    assert len(rows) == 8
+    reviewed = next(row for row in rows if row["id"] == "1")
+    assert reviewed["review_status"] == "verified"
+    assert reviewed["reviewed_at"]
+    assert reviewed["primary_sources"]
+    for cell in reviewed["primary_sources"].split(";"):
+        assert cell.strip()
+        assert "<http" in cell or cell.strip().startswith("http")
+
+
+def test_export_csv_of_unreviewed_topic_has_empty_sources(capsys):
+    code, out, err = run(capsys, "export", "--format", "csv", "--limit", "111")
+    assert code == 0, err
+    rows = list(csv.DictReader(out.splitlines()))
+    assert len(rows) == 111
+    unreviewed = next(row for row in rows if row["id"] == "9")
+    assert unreviewed["review_status"] == "needs-review"
+    assert unreviewed["primary_sources"] == ""
+
+
 def test_roles_lists_required_bundles(capsys):
     code, out, _ = run(capsys, "roles", "--json")
     assert code == 0

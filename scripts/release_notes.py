@@ -46,7 +46,9 @@ def render(
     section = extract_section(version, changelog)
     if run_url is None:
         server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
-        repo = os.environ.get("GITHUB_REPOSITORY", "ghanendrasahu/production-engineering")
+        repo = os.environ.get(
+            "GITHUB_REPOSITORY", "ghanendrasahu/production-engineering"
+        )
         run_id = os.environ.get("GITHUB_RUN_ID")
         if run_id:
             run_url = f"{server}/{repo}/actions/runs/{run_id}"
@@ -123,15 +125,41 @@ def render(
             ]
     if run_url:
         lines += [f"Build run: {run_url}", ""]
+    review_note = _review_status_note()
     lines += [
         "## Known limitations",
         "",
-        "- No live OpenCode/Claude Code/Codex session is claimed; the agent suite is offline structural/behavioral checking unless a runtime run is explicitly recorded.",
+        "- Live agent sessions are only claimed when explicitly recorded; see `docs/agent-test-results.md` for the current matrix.",
         "- External links are checked for reachability by a warn-only weekly workflow; a 200 response is not a fact-check.",
-        "- All 111 topics remain `review_status: needs-review` with empty `primary_sources` until an independent review is recorded.",
+        review_note,
         "",
     ]
     return "\n".join(lines)
+
+
+def _review_status_note() -> str:
+    """Describe the catalog's review state, derived from the catalog itself."""
+    catalog = REPO / "docs" / "topic-catalog.json"
+    try:
+        entries = json.loads(catalog.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return (
+            "The topic catalog could not be read, so its review state is not "
+            "stated here; see `docs/topic-catalog.json`."
+        )
+    verified = [e for e in entries if e.get("review_status") == "verified"]
+    pending = [e for e in entries if e.get("review_status") != "verified"]
+    if not verified:
+        return (
+            f"All {len(entries)} topics remain `review_status: needs-review` with "
+            "empty `primary_sources` until a review is recorded."
+        )
+    return (
+        f"{len(verified)} of {len(entries)} topics carry a recorded source review "
+        "(`review_status: verified` with `primary_sources`); the remaining "
+        f"{len(pending)} are still `review_status: needs-review` with empty "
+        "`primary_sources`. No human external reviewer has countersigned any of them."
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -8,24 +8,27 @@ has been verified, so you can judge confidence yourself.
 
 | Level | Meaning |
 |---|---|
-| **pass** | The applicable offline contract passed and, for the generic Markdown baseline, no runtime integration is required. |
+| **pass** | The applicable offline contract passed, and either no runtime integration is required (generic Markdown baseline) or a live agent session was recorded in the current report. |
 | **partial** | Offline structural + behavioral checks passed, but a live agent session was **not** recorded in the current report. |
 | **manual** | No native discovery; the agent works by pasting Markdown into context. Not runtime-tested. |
 
 The suite never claims runtime support it did not test. A report only records a
-runtime session when it was explicitly passed to the script.
+runtime session when it was explicitly passed to the script. An agent with no
+native skill discovery keeps its discovery criteria as `manual` even when a
+live session is recorded, so a `RUNTIME` tier there means "a session was run",
+not "the skill was auto-discovered".
 
 ## Compatibility Matrix
 
-Statuses below reflect the offline suite. The generated
-[agent test results](agent-test-results.md) record the exact tested commit,
-per-criterion results, and known limitations.
+Statuses below reflect the offline suite plus any recorded live sessions. The
+generated [agent test results](agent-test-results.md) record the exact tested
+commit, per-criterion results, and known limitations.
 
 | Agent | Discovery | Verification | Notes |
 |---|---|---|---|
-| **OpenCode** | `.agents/skills/` (project) or `~/.config/opencode/skills` (user) | **partial** — offline contract passes; live session not recorded in this pass | Skill ID `production-engineering`; invoke with `@production-engineering` |
-| **Claude Code** | `~/.claude/skills/` or `.claude/skills/` | **partial** — layout-compatible; live session not recorded | Copy the skill directory; directory name must equal skill ID |
-| **Codex CLI** | `.agents/skills/` convention when supported | **partial** — layout-compatible; live session not recorded | Point the agent at the checkout or copy the skill into its skills path |
+| **OpenCode** | `.agents/skills/` (project) or `~/.config/opencode/skills` (user) | **pass** — live OpenCode session recorded 2026-12-14; offline contract passes | Skill ID `production-engineering`; invoke with `@production-engineering` |
+| **Claude Code** | `~/.claude/skills/` or `.claude/skills/` | **partial** — layout-compatible; live session not recorded (local CLI reports no credit) | Copy the skill directory; directory name must equal skill ID |
+| **Codex CLI** | `.agents/skills/` convention when supported | **pass** — live Codex CLI session recorded 2026-12-14; offline contract passes | Point the agent at the checkout or copy the skill into its skills path |
 | **Cursor** | none | **manual** | Paste topic Markdown into project rules or chat context |
 | **Generic Markdown agent** | filesystem | **pass** | Reads plain Markdown; no agent-specific integration |
 | **GitHub Copilot Chat** | none | **pass** — live Copilot CLI session verified 2026-12-14; chat/PR context still uses pasted docs | Reference docs in chat/PR context; no native skill discovery |
@@ -59,8 +62,8 @@ model will follow the decision framework. Those require a live session. See
 ## Known Limitations
 
 - Skills cannot execute code or enforce behavior at runtime; the value is retrieval-time judgment.
-- OpenCode, Claude Code, and Codex are not runtime-tested in the current published report; anything beyond **partial** is unverified until you run a session.
-- Cursor, Copilot Chat, and web chat require manual context injection.
+- OpenCode, Codex CLI, and GitHub Copilot CLI have recorded live sessions in the current published report. Claude Code and Cursor do **not**: Claude Code's local CLI reports no credit, and Cursor is not installed on the recording machine. Anything beyond **partial** is unverified until you run a session yourself.
+- Cursor, Copilot Chat, and web chat require manual context injection — they have no native skill discovery.
 - Agent behavior varies by model/version — the same skill can yield different quality across versions; report yours.
 - A generated report is a point-in-time artifact; re-run the suite after changing the skill.
 

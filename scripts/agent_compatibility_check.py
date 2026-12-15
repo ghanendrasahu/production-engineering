@@ -210,7 +210,9 @@ def retrieve(query: str, limit: int = 3) -> list[int]:
     for entry in topic_entries():
         title_tokens = tokens(entry["title"])
         summary_tokens = tokens(entry["summary"])
-        score = 3 * len(query_tokens & title_tokens) + len(query_tokens & summary_tokens)
+        score = 3 * len(query_tokens & title_tokens) + len(
+            query_tokens & summary_tokens
+        )
         if score:
             scored.append((score, entry["id"]))
     scored.sort(key=lambda item: (-item[0], item[1]))
@@ -239,7 +241,12 @@ def git_dirty() -> bool:
 def structural_checks() -> list[Check]:
     checks: list[Check] = []
     checks.append(
-        Check("skill_root", "structural", SKILL.is_dir(), str(SKILL.relative_to(REPO)))
+        Check(
+            "skill_root",
+            "structural",
+            SKILL.is_dir(),
+            SKILL.relative_to(REPO).as_posix(),
+        ),
     )
     checks.append(Check("skill_manifest", "structural", SKILL_MD.is_file(), "SKILL.md"))
 
@@ -266,7 +273,12 @@ def structural_checks() -> list[Check]:
 
     topic_files = sorted(TOPICS.glob("[0-9][0-9][0-9]-*.md"))
     checks.append(
-        Check("topics_111", "structural", len(topic_files) == 111, f"{len(topic_files)} files")
+        Check(
+            "topics_111",
+            "structural",
+            len(topic_files) == 111,
+            f"{len(topic_files)} files",
+        )
     )
     checks.append(
         Check(
@@ -299,11 +311,15 @@ def structural_checks() -> list[Check]:
     section_ok = all(
         all(heading in read(p) for heading in required_sections) for p in topic_files
     )
-    checks.append(Check("topic_sections", "structural", section_ok, "6 spot-checked sections"))
+    checks.append(
+        Check("topic_sections", "structural", section_ok, "6 spot-checked sections")
+    )
 
     workflows = sorted(WORKFLOWS.glob("*.md"))
     checks.append(
-        Check("workflows_present", "structural", len(workflows) == 6, f"{len(workflows)}")
+        Check(
+            "workflows_present", "structural", len(workflows) == 6, f"{len(workflows)}"
+        )
     )
     workflow_ok = all(
         read(p).startswith("# Workflow") and "## " in read(p) for p in workflows
@@ -312,7 +328,9 @@ def structural_checks() -> list[Check]:
 
     templates = sorted(TEMPLATES.glob("*.md"))
     checks.append(
-        Check("templates_present", "structural", len(templates) == 4, f"{len(templates)}")
+        Check(
+            "templates_present", "structural", len(templates) == 4, f"{len(templates)}"
+        )
     )
 
     checks.append(
@@ -344,10 +362,15 @@ def structural_checks() -> list[Check]:
         content = read(path)
         for pattern in SECRET_PATTERNS:
             if pattern.search(content):
-                secret_hits.append(str(path.relative_to(REPO)))
+                secret_hits.append(path.relative_to(REPO).as_posix())
                 break
     checks.append(
-        Check("no_credentials_in_skill", "structural", not secret_hits, ", ".join(secret_hits))
+        Check(
+            "no_credentials_in_skill",
+            "structural",
+            not secret_hits,
+            ", ".join(secret_hits),
+        )
     )
 
     install = read(INSTALL) if INSTALL.exists() else ""
@@ -355,7 +378,10 @@ def structural_checks() -> list[Check]:
         Check(
             "install_docs",
             "structural",
-            all(marker in install for marker in ("opencode/skills", "claude/skills", ".agents/skills")),
+            all(
+                marker in install
+                for marker in ("opencode/skills", "claude/skills", ".agents/skills")
+            ),
             "",
         )
     )
@@ -417,7 +443,10 @@ def behavioral_checks() -> list[Check]:
         Check(
             "decision_framework",
             "behavioral",
-            all(k in body for k in ("CRITICAL", "HIGH", "MEDIUM", "LOW", "NOT APPLICABLE")),
+            all(
+                k in body
+                for k in ("CRITICAL", "HIGH", "MEDIUM", "LOW", "NOT APPLICABLE")
+            ),
             "",
         )
     )
@@ -427,7 +456,13 @@ def behavioral_checks() -> list[Check]:
             "behavioral",
             all(
                 phrase in body
-                for phrase in ("what to do", "why", "trade-offs", "how to verify", "roll it back")
+                for phrase in (
+                    "what to do",
+                    "why",
+                    "trade-offs",
+                    "how to verify",
+                    "roll it back",
+                )
             ),
             "what → why → trade-offs → verify → rollout/rollback",
         )
@@ -460,7 +495,9 @@ def behavioral_checks() -> list[Check]:
         if expected not in hits[:3]:
             retrieval_ok = False
     checks.append(
-        Check("topic_retrieval", "behavioral", retrieval_ok, "; ".join(retrieval_detail))
+        Check(
+            "topic_retrieval", "behavioral", retrieval_ok, "; ".join(retrieval_detail)
+        )
     )
 
     workflow_names = [p.stem for p in sorted(WORKFLOWS.glob("*.md"))]
@@ -501,7 +538,9 @@ def behavioral_checks() -> list[Check]:
     return checks
 
 
-def agent_status(agent: dict, checks: list[Check], runtime_tested: bool) -> tuple[str, dict]:
+def agent_status(
+    agent: dict, checks: list[Check], runtime_tested: bool
+) -> tuple[str, dict]:
     failed = [c for c in checks if c.kind != "manual" and not c.passed]
     structural_failed = [c for c in failed if c.kind == "structural"]
 
@@ -516,26 +555,43 @@ def agent_status(agent: dict, checks: list[Check], runtime_tested: bool) -> tupl
     else:
         status = "partial"
 
+    # Discovery-dependent criteria can only be asserted for agents that have
+    # native discovery. A manual-kind agent is exercised by pasting Markdown
+    # into context, so a recorded live session proves the session ran — it does
+    # not prove the skill was auto-discovered. Those criteria therefore stay
+    # "manual" for manual-kind agents even when runtime_tested is true.
+    manual_discovery = agent["kind"] == "manual"
     criteria = {
-        "skill_loads": "fail" if structural_failed and agent["kind"] != "manual" else (
-            "manual" if agent["kind"] == "manual" else "pass"
-        ),
+        "skill_loads": "fail"
+        if structural_failed and not manual_discovery
+        else ("manual" if manual_discovery else "pass"),
         "skill_discovery": (
             "manual"
-            if agent["kind"] == "manual"
-            else ("fail" if any(c.id == "skill_root" and not c.passed for c in checks) else "pass")
+            if manual_discovery
+            else (
+                "fail"
+                if any(c.id == "skill_root" and not c.passed for c in checks)
+                else "pass"
+            )
         ),
         "topic_retrieval": (
             "manual"
-            if agent["kind"] == "manual"
-            else ("fail" if any(c.id == "topic_retrieval" and not c.passed for c in checks) else "pass")
+            if manual_discovery
+            else (
+                "fail"
+                if any(c.id == "topic_retrieval" and not c.passed for c in checks)
+                else "pass"
+            )
         ),
         "workflow_invocation": (
             "manual"
-            if agent["kind"] == "manual"
+            if manual_discovery
             else (
                 "fail"
-                if any(c.id == "workflow_invocation_documented" and not c.passed for c in checks)
+                if any(
+                    c.id == "workflow_invocation_documented" and not c.passed
+                    for c in checks
+                )
                 else "pass"
             )
         ),
@@ -614,7 +670,11 @@ def render_markdown(report: dict) -> str:
         "",
         f"Generated: {report['generated_at']}  ",
         f"Tested commit: `{report['tested_commit']}`"
-        + (" (working tree had uncommitted changes)" if report["working_tree_dirty"] else ""),
+        + (
+            " (working tree had uncommitted changes)"
+            if report["working_tree_dirty"]
+            else ""
+        ),
         "",
         f"Mode: {report['mode']}.",
         "",
@@ -734,7 +794,9 @@ def print_summary(report: dict) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--json", type=Path, help="write JSON report to this path")
-    parser.add_argument("--markdown", type=Path, help="write Markdown report to this path")
+    parser.add_argument(
+        "--markdown", type=Path, help="write Markdown report to this path"
+    )
     parser.add_argument("--commit", help="tested commit SHA (default: git HEAD)")
     parser.add_argument(
         "--runtime-tested",
@@ -774,7 +836,11 @@ def main() -> int:
         for agent in report["agents"]
         for check in agent["checks"]
     )
-    return 1 if (args.check and structural_failed) else (1 if report["checks_failed"] else 0)
+    return (
+        1
+        if (args.check and structural_failed)
+        else (1 if report["checks_failed"] else 0)
+    )
 
 
 if __name__ == "__main__":

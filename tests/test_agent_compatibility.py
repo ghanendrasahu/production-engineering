@@ -61,6 +61,55 @@ def test_runtime_flag_changes_status_honestly():
     assert opencode["criteria"]["live_runtime_session"] == "pass"
 
 
+def test_runtime_flag_on_manual_agent_does_not_claim_discovery():
+    """A manual-kind agent has no native discovery.
+
+    Recording a live session for it proves the session ran; it does not prove
+    the skill was auto-discovered. The discovery criteria must stay "manual"
+    so the report cannot overclaim.
+    """
+    report = compat.build_report(
+        commit="f" * 40, dirty=True, runtime_tested={"copilot"}
+    )
+    copilot = next(a for a in report["agents"] if a["id"] == "copilot")
+    assert copilot["runtime_tested"] is True
+    assert copilot["tier"] == "RUNTIME"
+    assert copilot["status"] == "pass"
+    assert copilot["criteria"]["live_runtime_session"] == "pass"
+    for criterion in (
+        "skill_loads",
+        "skill_discovery",
+        "topic_retrieval",
+        "workflow_invocation",
+    ):
+        assert copilot["criteria"][criterion] == "manual", criterion
+
+
+def test_manual_agent_without_runtime_stays_manual():
+    report = compat.build_report(commit="0" * 40, dirty=False, runtime_tested=set())
+    for agent in report["agents"]:
+        if agent["kind"] == "manual":
+            assert agent["status"] == "manual"
+            assert agent["tier"] == "MANUAL"
+            assert agent["criteria"]["live_runtime_session"] == "manual"
+
+
+def test_pass_status_never_contradicts_its_criteria(report):
+    """A "pass" agent must not still report a discovery criterion as manual."""
+    for agent in report["agents"]:
+        if agent["status"] != "pass":
+            continue
+        assert agent["criteria"]["live_runtime_session"] in {"pass", "manual"}
+        if agent["kind"] == "manual":
+            # Manual-kind agents keep discovery criteria at "manual" by design;
+            # they are allowed to pass on the live-session criterion alone.
+            continue
+        for criterion in ("skill_loads", "skill_discovery", "topic_retrieval"):
+            assert agent["criteria"][criterion] == "pass", (
+                f"{agent['id']} passes but {criterion} is {agent['criteria'][criterion]}"
+            )
+
+
 def test_every_agent_covers_the_required_criteria(report):
     required = {
         "skill_loads",

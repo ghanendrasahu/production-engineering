@@ -7,16 +7,20 @@ Outputs:
 
 The catalog is derived from the topic files' YAML frontmatter (topic, title,
 category, status) plus the "What it is" paragraph. Metadata that has not been
-independently reviewed is deliberately conservative:
+reviewed is deliberately conservative:
 
     difficulty     "intermediate"  (all topics, until individually assessed)
     maturity       "stable"        (all topics, matching the v2 baseline)
-    review_status  "needs-review"  (all topics)
-    reviewed_at    null            (no per-topic review recorded)
-    primary_sources []             (empty until independently verified)
+    review_status  "needs-review"  (default for every topic)
+    reviewed_at    null            (no review date recorded)
+    primary_sources []             (empty until sources are verified)
 
-Topics listed in REVIEWED_TOPICS use their recorded review metadata instead;
-every other topic keeps the defaults above.
+Topics listed in REVIEWED_TOPICS use their recorded review metadata instead
+(review_status "verified", a reviewed_at date, and primary_sources entries of
+the form {"title": ..., "url": ..., "retrieved": "YYYY-MM-DD"}); every other
+topic keeps the defaults above. REVIEWED_TOPICS is the single source of truth
+for review metadata — never edit docs/topic-catalog.json by hand, the CI drift
+gate will reject it.
 
 Usage:
     python scripts/generate_topic_catalog.py            # write JSON + Markdown

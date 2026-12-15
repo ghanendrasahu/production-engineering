@@ -1,6 +1,7 @@
 """Catalog integrity and drift tests (docs/topic-catalog.json/.md)."""
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -86,6 +87,44 @@ def test_catalog_review_metadata_matches_policy(catalog):
             assert entry["review_status"] == review["review_status"]
             assert entry["reviewed_at"] == review["reviewed_at"]
             assert entry["primary_sources"] == review["primary_sources"]
+
+
+def test_reviewed_topics_metadata_is_well_formed(catalog):
+    """REVIEWED_TOPICS must hold complete, well-shaped review records."""
+    sys.path.insert(0, str(REPO / "scripts"))
+    import generate_topic_catalog as gen
+
+    assert gen.REVIEWED_TOPICS, "no reviewed topics recorded"
+    for topic_id, review in gen.REVIEWED_TOPICS.items():
+        assert 1 <= topic_id <= 111, f"reviewed topic id out of range: {topic_id}"
+        assert review["review_status"] == "verified", topic_id
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", review["reviewed_at"]), topic_id
+        sources = review["primary_sources"]
+        assert sources, f"topic {topic_id}: verified with no primary_sources"
+        for source in sources:
+            assert set(source) == {"title", "url", "retrieved"}, source
+            assert source["title"].strip(), source
+            assert source["url"].startswith(("http://", "https://")), source
+            assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", source["retrieved"]), source
+
+
+def test_reviewed_topics_agree_with_the_catalog(catalog):
+    """Every REVIEWED_TOPICS id must be a real topic in the catalog."""
+    sys.path.insert(0, str(REPO / "scripts"))
+    import generate_topic_catalog as gen
+
+    catalog_ids = {entry["id"] for entry in catalog}
+    assert set(gen.REVIEWED_TOPICS) <= catalog_ids
+
+
+def test_every_verified_catalog_topic_has_sources(catalog):
+    for entry in catalog:
+        if entry["review_status"] == "verified":
+            assert entry["reviewed_at"], entry["id"]
+            assert entry["primary_sources"], entry["id"]
+            for source in entry["primary_sources"]:
+                assert source["url"].startswith(("http://", "https://")), source
+                assert source["retrieved"], source
 
 
 def test_catalog_titles_categories_and_summaries(catalog):

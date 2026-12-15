@@ -42,9 +42,12 @@ python scripts/generate_topic_index.py --check
 - [`docs/role-bundles.md`](role-bundles.md) — curated starting sets by role.
 
 Catalog metadata is conservative by policy: `difficulty: intermediate`,
-`maturity: stable`, `review_status: needs-review`, `reviewed_at: null`, and
-`primary_sources: []` until a topic is independently reviewed. Treat it as a
-structural index, not a fact-check record.
+`maturity: stable`, and `review_status: needs-review` with `reviewed_at: null`
+and `primary_sources: []` for every topic that has no recorded review. Topics
+1–8 carry a recorded batch-1 source review (`review_status: verified`,
+`reviewed_at`, and `primary_sources` entries with title, URL, and retrieval
+date). Treat the catalog as a structural index with a review trail, not a
+fact-check record — see [`docs/source-verification.md`](source-verification.md).
 
 ## Prompts That Work (steal these)
 

@@ -48,10 +48,7 @@ def _print_table(entries: Sequence[dict[str, Any]]) -> None:
         return
     for entry in entries:
         roles = "/".join(entry.get("roles", []))
-        print(
-            f"{entry['id']:3d}  {entry['title']:<38} "
-            f"{entry['category']}  {roles}"
-        )
+        print(f"{entry['id']:3d}  {entry['title']:<38} {entry['category']}  {roles}")
         print(f"     {entry['path']}")
 
 
@@ -115,8 +112,10 @@ def cmd_show(args: argparse.Namespace) -> int:
         _print_json(payload)
         return 0
     print(f"# {entry['id']} — {entry['title']}")
-    print(f"Category: {entry['category']}  Difficulty: {entry['difficulty']}  "
-          f"Maturity: {entry['maturity']}")
+    print(
+        f"Category: {entry['category']}  Difficulty: {entry['difficulty']}  "
+        f"Maturity: {entry['maturity']}"
+    )
     print(f"Review: {entry['review_status']}  Reviewed at: {entry['reviewed_at']}")
     print(f"Roles: {', '.join(entry['roles'])}")
     print(f"Path: {entry['path']}")
@@ -151,6 +150,22 @@ def _markdown_export(entries: Sequence[dict[str, Any]]) -> str:
     return "\n".join(out)
 
 
+def _source_label(source: Any) -> str:
+    """Render one primary_sources entry as a flat CSV cell.
+
+    The catalog stores reviewed topics' sources as objects
+    (``{"title": ..., "url": ..., "retrieved": ...}``) and unreviewed topics'
+    sources as plain strings, so both shapes must be handled.
+    """
+    if isinstance(source, dict):
+        title = str(source.get("title", "")).strip()
+        url = str(source.get("url", "")).strip()
+        if title and url:
+            return f"{title} <{url}>"
+        return title or url
+    return str(source)
+
+
 def _csv_export(entries: Sequence[dict[str, Any]]) -> str:
     buffer = io.StringIO()
     fields = [
@@ -171,7 +186,9 @@ def _csv_export(entries: Sequence[dict[str, Any]]) -> str:
     for entry in entries:
         row = dict(entry)
         row["roles"] = ";".join(entry["roles"])
-        row["primary_sources"] = ";".join(entry["primary_sources"])
+        row["primary_sources"] = ";".join(
+            _source_label(source) for source in entry["primary_sources"]
+        )
         writer.writerow(row)
     return buffer.getvalue()
 
@@ -218,7 +235,9 @@ def cmd_validate(args: argparse.Namespace) -> int:
     warnings: list[str] = []
     for path in GENERATED_DOCS:
         if not path.is_file():
-            problems.append(f"generated documentation missing: {path.relative_to(REPO)}")
+            problems.append(
+                f"generated documentation missing: {path.relative_to(REPO)}"
+            )
     if problems:
         warnings.append(
             "external links were not fetched by this offline command; "
@@ -254,9 +273,7 @@ def cmd_roles(args: argparse.Namespace) -> int:
             print(str(exc), file=sys.stderr)
             return 1
         entries = load_catalog(args.catalog)
-        selected = [
-            entry for entry in entries if entry["id"] in set(bundle["topics"])
-        ]
+        selected = [entry for entry in entries if entry["id"] in set(bundle["topics"])]
         if args.json:
             _print_json(
                 {
@@ -284,9 +301,7 @@ def cmd_roles(args: argparse.Namespace) -> int:
     else:
         print(f"{'role':<14} {'topics':>6}  summary")
         for item in payload:
-            print(
-                f"{item['role']:<14} {item['topic_count']:>6}  {item['summary']}"
-            )
+            print(f"{item['role']:<14} {item['topic_count']:>6}  {item['summary']}")
     return 0
 
 
@@ -311,7 +326,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     def add_filters(p: argparse.ArgumentParser) -> None:
-        p.add_argument("--role", help="exact catalog role, e.g. sre or backend-engineer")
+        p.add_argument(
+            "--role", help="exact catalog role, e.g. sre or backend-engineer"
+        )
         p.add_argument("--bundle", help="curated bundle, e.g. backend or incident")
         p.add_argument("--category", help="category letter, e.g. A or J")
         p.add_argument("--limit", type=int, default=0, help="maximum results (0 = all)")

@@ -10,7 +10,7 @@ No — almost nothing needs all 111. The skill helps agents pick. A CRUD monolit
 Thank you — that's exactly the feedback we need. File an issue with the topic number, the claim, and authoritative source. See [SUPPORT.md](../SUPPORT.md).
 
 **Q: Will you accept a 112th topic (e.g., "LLM Evals")?**
-Proposals go through the new-skill template. Topic IDs 1–111 are stable; extensions land as 112+ with the same quality bar. The v2 catalog marks every existing topic `needs-review` until an independent review is recorded.
+Proposals go through the new-skill template. Topic IDs 1–111 are stable; extensions land as 112+ with the same quality bar. New topics are marked `needs-review` until a review is recorded; topics 1–8 currently carry an AI-assisted batch-1 source review that no human expert has countersigned.
 
 **Q: Can I use this at work / in a commercial product?**
 Yes — MIT. Attribution appreciated but not required. Don't ship topic docs as your company's internal runbooks without reviewing them against your actual environment.

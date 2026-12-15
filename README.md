@@ -102,8 +102,13 @@ roles, review status, and summary for every topic. Metadata is deliberately
 conservative:
 
 - `difficulty: intermediate`, `maturity: stable` — baseline assessment, not a review claim
-- `review_status: needs-review`, `reviewed_at: null` — no per-topic review recorded
-- `primary_sources: []` — empty until sources are independently verified
+- `review_status: needs-review`, `reviewed_at: null` — default for topics with no recorded review
+- `primary_sources: []` — empty until sources are verified
+
+Topics 1–8 (batch 1, reviewed 2026-12-14) carry `review_status: verified`,
+a `reviewed_at` date, and `primary_sources` entries with title, URL, and
+retrieval date. That review was AI-assisted and has not been countersigned by a
+human expert — see [`docs/source-verification.md`](docs/source-verification.md).
 
 Search and filter offline:
 
