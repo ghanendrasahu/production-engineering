@@ -502,16 +502,34 @@ def check_review_status_doc(repo: Path = REPO) -> ReleaseCheck:
     # Only the table under "## Current Counts" is parsed, so an unrelated
     # table elsewhere in the page cannot supply or shadow a count. A
     # duplicated label inside that table is reported rather than silently
-    # resolved last-wins.
-    section = re.search(r"(?ms)^## Current Counts\s*\n(.*?)(?=^## |\Z)", text)
+    # resolved last-wins, and an unrecognised label is reported rather than
+    # ignored — a typo'd row must not pass unnoticed.
+    section = re.search(r"(?ms)^## Current Counts[^\n]*\r?\n(.*?)(?=^## |\Z)", text)
     if section is None:
         return ReleaseCheck(
             "source verification doc",
             ["docs/source-verification.md: no '## Current Counts' section"],
         )
+    expected_labels = {
+        "review_status: verified": expected["verified"],
+        "review_status: needs-review": expected["needs-review"],
+        "review_status: unreviewed": expected["unreviewed"],
+        "reviewed_at non-null": expected["reviewed_at"],
+        "primary_sources non-empty": expected["sources"],
+    }
     rows: dict[str, int] = {}
     duplicates: list[str] = []
+    unknown: list[str] = []
+    in_fence = False
     for line in section.group(1).splitlines():
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            # A fenced code block may contain example table rows; they are
+            # documentation, not the live counts.
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
         if not line.startswith("|"):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
@@ -519,6 +537,9 @@ def check_review_status_doc(repo: Path = REPO) -> ReleaseCheck:
             continue
         label = cells[0].replace("`", "").strip()
         if not re.fullmatch(r"\d+", cells[1]):
+            continue
+        if label not in expected_labels:
+            unknown.append(label)
             continue
         if label in rows:
             duplicates.append(label)
@@ -528,13 +549,10 @@ def check_review_status_doc(repo: Path = REPO) -> ReleaseCheck:
         problems.append(
             f"docs/source-verification.md: duplicate count row for {label!r}"
         )
-    expected_labels = {
-        "review_status: verified": expected["verified"],
-        "review_status: needs-review": expected["needs-review"],
-        "review_status: unreviewed": expected["unreviewed"],
-        "reviewed_at non-null": expected["reviewed_at"],
-        "primary_sources non-empty": expected["sources"],
-    }
+    for label in unknown:
+        problems.append(
+            f"docs/source-verification.md: unrecognised count row {label!r}"
+        )
     for label, want in expected_labels.items():
         if label not in rows:
             problems.append(

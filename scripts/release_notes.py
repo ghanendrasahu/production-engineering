@@ -157,16 +157,15 @@ def _review_status_note() -> str:
             "The topic catalog is not a JSON list, so its review state is not "
             "stated here; see `docs/topic-catalog.json`."
         )
-    verified = [
-        e
-        for e in entries
-        if isinstance(e, dict) and e.get("review_status") == "verified"
-    ]
-    pending = [
-        e
-        for e in entries
-        if isinstance(e, dict) and e.get("review_status") != "verified"
-    ]
+    topics = [e for e in entries if isinstance(e, dict)]
+    total = len(topics)
+    if total == 0:
+        return (
+            "The topic catalog contains no topic entries, so its review state "
+            "is not stated here; see `docs/topic-catalog.json`."
+        )
+    verified = [e for e in topics if e.get("review_status") == "verified"]
+    pending = [e for e in topics if e.get("review_status") != "verified"]
     if not verified:
         statuses = sorted(
             {
@@ -177,13 +176,13 @@ def _review_status_note() -> str:
         )
         status_text = ", ".join(f"`{s}`" for s in statuses) or "unreviewed"
         return (
-            f"In the topic catalog as of this build, all {len(entries)} topics "
-            f"are still {status_text} with empty `primary_sources` until a "
-            "review is recorded."
+            f"In the topic catalog as of this build, 0 of {total} topics carry "
+            f"a recorded source review; all {total} are still {status_text} "
+            "with empty `primary_sources` until a review is recorded."
         )
     if not pending:
         return (
-            f"In the topic catalog as of this build, all {len(entries)} topics "
+            f"In the topic catalog as of this build, {total} of {total} topics "
             "carry a recorded source review (`review_status: verified` with "
             "`primary_sources`). No human external reviewer has countersigned "
             "any of them."
@@ -198,7 +197,7 @@ def _review_status_note() -> str:
     status_text = ", ".join(f"`{s}`" for s in statuses) or "unreviewed"
     return (
         f"In the topic catalog as of this build, {len(verified)} of "
-        f"{len(entries)} topics carry a recorded source review "
+        f"{total} topics carry a recorded source review "
         "(`review_status: verified` with `primary_sources`); the remaining "
         f"{len(pending)} are still {status_text} with empty "
         "`primary_sources`. No human external reviewer has countersigned any of them."

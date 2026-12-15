@@ -121,7 +121,7 @@ def test_no_absolute_personal_paths_in_docs():
             assert "/home/ghane" not in text
 
 
-def _direct_string_display_elements(tree):
+def _direct_string_display_elements(tree, source):
     """Yield the source span of direct string-literal elements of
     list/set/tuple displays.
 
@@ -133,8 +133,26 @@ def _direct_string_display_elements(tree):
     The span is ``(start_line, start_col, end_line, end_col)`` so that a
     token on the element's last line but *after* it (a trailing comma or a
     closing bracket) is not mistaken for part of the element.
+
+    ``ast`` reports ``col_offset`` as a UTF-8 **byte** offset while
+    ``tokenize`` reports **character** offsets. The two only agree for
+    ASCII-only lines, so the byte offsets are converted to character
+    offsets here; otherwise a non-ASCII string earlier on the line shifts
+    every later column and the guard reports false positives/negatives.
     """
     import ast
+
+    lines = source.splitlines()
+
+    def char_col(lineno: int, byte_col: int) -> int:
+        """Convert a UTF-8 byte column to a character column."""
+        if lineno - 1 >= len(lines):
+            return byte_col
+        raw = lines[lineno - 1].encode("utf-8")[:byte_col]
+        try:
+            return len(raw.decode("utf-8"))
+        except UnicodeDecodeError:  # pragma: no cover - mid-character offset
+            return len(raw.decode("utf-8", errors="replace"))
 
     class Visitor(ast.NodeVisitor):
         def __init__(self):
@@ -146,9 +164,9 @@ def _direct_string_display_elements(tree):
                     self.elements.append(
                         (
                             element.lineno,
-                            element.col_offset,
+                            char_col(element.lineno, element.col_offset),
                             element.end_lineno,
-                            element.end_col_offset,
+                            char_col(element.end_lineno, element.end_col_offset),
                         )
                     )
 
@@ -205,7 +223,7 @@ def _find_implicit_concat_offenders(source: str):
 
     offenders = []
     for start_line, start_col, end_line, end_col in _direct_string_display_elements(
-        tree
+        tree, source
     ):
         span_start = (start_line, start_col)
         span_end = (end_line, end_col)
@@ -263,6 +281,12 @@ def test_implicit_concat_detector_catches_every_form():
         "two lines": 'x = [\n    "a"\n    "b",\n]\n',
         "three lines": 'x = [\n    "a"\n    "b"\n    "c",\n]\n',
         "leading whitespace": 'x = [\n        "a"\n        "b",\n]\n',
+        # Non-ASCII before the element: ast reports UTF-8 byte columns while
+        # tokenize reports character columns. Without converting the byte
+        # offsets these two would be missed.
+        "non-ascii before element": 'x = ["\u00e9", "a" "b"]\n',
+        "cjk before element": 'x = ["\u65e5\u672c\u8a9e", "a" "b"]\n',
+        "emoji before element": 'x = ["\U0001f600", "a" "b"]\n',
     }
     for label, source in cases.items():
         offenders = _find_implicit_concat_offenders(source)
@@ -276,6 +300,10 @@ def test_implicit_concat_detector_catches_every_form():
         "f-string": 'x = [f"a{1}b"]\n',
         "not in a list": 'x = "a" "b"\n',
         "call argument": 'f("a" "b")\n',
+        # Non-ASCII earlier on the line must not shift the element's span
+        # and make an unrelated later element look concatenated.
+        "non-ascii then separate": 'x = ["\u65e5\u672c\u8a9e", "a"]\n',
+        "non-ascii then separate same line": 'x = ["\u00e9", "a", "b"]\n',
     }
     for label, source in negatives.items():
         offenders = _find_implicit_concat_offenders(source)

@@ -180,6 +180,9 @@ def test_review_status_note_matches_the_catalog():
     )
     verified = sum(1 for e in catalog if e["review_status"] == "verified")
     note = release_notes._review_status_note()
+    # The wording must stay "N of M topics" in every branch, including the
+    # all-verified one, so this contract does not break once the catalog is
+    # fully reviewed.
     assert f"{verified} of {len(catalog)} topics" in note
     assert "as of this build" in note
     if verified:
@@ -344,8 +347,22 @@ def test_review_status_note_handles_all_verified(tmp_path, monkeypatch):
         json.dumps([{"review_status": "verified"}]), encoding="utf-8"
     )
     note = release_notes._review_status_note()
-    assert "all 1 topics" in note
+    # Must stay "N of M topics" so the existing contract test does not
+    # break when the catalog becomes fully reviewed.
+    assert "1 of 1 topics" in note
     assert "the remaining 0" not in note
+
+
+def test_review_status_note_handles_an_empty_catalog(tmp_path, monkeypatch):
+    """An empty catalog must not claim 'all 0 topics are still unreviewed'."""
+    monkeypatch.setattr(release_notes, "REPO", tmp_path)
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "topic-catalog.json").write_text(
+        json.dumps([]), encoding="utf-8"
+    )
+    note = release_notes._review_status_note()
+    assert "no topic entries" in note
+    assert "unreviewed" not in note
 
 
 def test_review_status_note_handles_a_null_review_status(tmp_path, monkeypatch):
@@ -376,6 +393,60 @@ def test_review_status_note_handles_no_verified_topics(tmp_path, monkeypatch):
         encoding="utf-8",
     )
     note = release_notes._review_status_note()
-    assert "all 2 topics" in note
+    assert "0 of 2 topics" in note
     assert "`unreviewed`" in note
     assert "`needs-review`" not in note
+
+
+def test_source_verification_doc_check_rejects_an_unknown_row(tmp_path):
+    """A typo'd count row must be reported, not silently ignored."""
+    _write_review_doc(
+        tmp_path,
+        "## Current Counts\n\n"
+        "| `review_status: verified` | 1 |\n"
+        "| `review_status: needs-review` | 1 |\n"
+        "| `review_status: unreviewed` | 0 |\n"
+        "| `reviewed_at` non-null | 1 |\n"
+        "| `primary_sources` non-empty | 1 |\n"
+        "| `review_status: bogus` | 42 |\n",
+        TWO_TOPIC_CATALOG,
+    )
+    check = validate_release.check_review_status_doc(tmp_path)
+    assert check.problems
+    assert any("unrecognised count row" in p for p in check.problems)
+
+
+def test_source_verification_doc_check_allows_a_heading_suffix(tmp_path):
+    """A heading with trailing text must still be found."""
+    _write_review_doc(
+        tmp_path,
+        "## Current Counts (from the catalog)\n\n"
+        "| `review_status: verified` | 1 |\n"
+        "| `review_status: needs-review` | 1 |\n"
+        "| `review_status: unreviewed` | 0 |\n"
+        "| `reviewed_at` non-null | 1 |\n"
+        "| `primary_sources` non-empty | 1 |\n",
+        TWO_TOPIC_CATALOG,
+    )
+    check = validate_release.check_review_status_doc(tmp_path)
+    assert check.problems == [], check.problems
+
+
+def test_source_verification_doc_check_skips_fenced_examples(tmp_path):
+    """An example table inside a code fence is documentation, not counts."""
+    _write_review_doc(
+        tmp_path,
+        "## Current Counts\n\n"
+        "| `review_status: verified` | 1 |\n"
+        "| `review_status: needs-review` | 1 |\n"
+        "| `review_status: unreviewed` | 0 |\n"
+        "| `reviewed_at` non-null | 1 |\n"
+        "| `primary_sources` non-empty | 1 |\n"
+        "\n```markdown\n"
+        "| `review_status: verified` | 99 |\n"
+        "| `review_status: bogus` | 42 |\n"
+        "```\n",
+        TWO_TOPIC_CATALOG,
+    )
+    check = validate_release.check_review_status_doc(tmp_path)
+    assert check.problems == [], check.problems
