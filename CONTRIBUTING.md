@@ -4,7 +4,7 @@ Thank you for helping make production engineering knowledge accessible to every 
 
 ## Ground Rules
 
-1. **Keep the 111-topic scope intact.** Do not remove, merge, rename, or renumber topics. New topics require an RFC-style proposal (see below).
+1. **Keep the original 111-topic scope intact.** Do not remove, merge, rename, or renumber topics 1–111. New topics are append-only and require an RFC-style proposal (see below).
 2. **No placeholders.** Every document must stand alone. If you don't know the answer, research it, cite it, or leave a clearly marked `TODO(owner):` only in draft PRs — never in `main`.
 3. **Accuracy over volume.** One precise, tested example beats ten vague paragraphs.
 4. **No secrets, ever.** No API keys, tokens, real personal data, or private URLs in examples. Use obviously fake values (`sk_test_EXAMPLE`, `10.0.0.1`).
@@ -61,7 +61,7 @@ See [SUPPORT.md](SUPPORT.md) for where to ask what.
 
 ```bash
 pip install pytest
-python scripts/check_topic_coverage.py     # 111 topics present, numbering 1..111, no duplicates
+python scripts/check_topic_coverage.py     # registry topics present, contiguous numbering, no duplicates
 python scripts/validate_skills.py          # frontmatter, sections, links, fences, no secrets
 python tests/test_skill_structure.py 2>/dev/null || pytest tests/ -v
 python scripts/generate_topic_index.py --check
@@ -82,13 +82,6 @@ All checks must pass. CI runs the same on every PR.
 - One approving review from the maintainer (or two for scope changes).
 - CI must be green.
 - Squash merge preferred; commit messages use [Conventional Commits](https://www.conventionalcommits.org/) (`docs(retries): clarify jitter math`).
-
-## Releases
-
-Maintainers cut releases from `main` with an annotated SemVer tag. The full
-policy, checklist, artifact verification, and rollback procedure live in
-[docs/releasing.md](docs/releasing.md). Version-bearing files are checked for
-drift by `tests/test_release_metadata.py`; if you change one, update them all.
 
 ## Recognition
 
