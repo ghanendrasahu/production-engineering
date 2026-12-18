@@ -47,6 +47,9 @@ USAGE = REPO / "docs" / "usage.md"
 INSTALL = REPO / "docs" / "installation.md"
 README = REPO / "README.md"
 
+sys.path.insert(0, str(REPO / "scripts"))
+import topic_registry as registry  # noqa: E402
+
 SCHEMA_VERSION = "1.0"
 
 AGENTS = [
@@ -274,17 +277,17 @@ def structural_checks() -> list[Check]:
     topic_files = sorted(TOPICS.glob("[0-9][0-9][0-9]-*.md"))
     checks.append(
         Check(
-            "topics_111",
+            "topics_total",
             "structural",
-            len(topic_files) == 111,
-            f"{len(topic_files)} files",
+            len(topic_files) == registry.total(),
+            f"{len(topic_files)} files (expected {registry.total()})",
         )
     )
     checks.append(
         Check(
             "topic_numbering",
             "structural",
-            [int(p.name[:3]) for p in topic_files] == list(range(1, 112)),
+            [int(p.name[:3]) for p in topic_files] == list(range(1, registry.total() + 1)),
             "",
         )
     )
@@ -329,7 +332,7 @@ def structural_checks() -> list[Check]:
     templates = sorted(TEMPLATES.glob("*.md"))
     checks.append(
         Check(
-            "templates_present", "structural", len(templates) == 4, f"{len(templates)}"
+            "templates_present", "structural", len(templates) == 5, f"{len(templates)}"
         )
     )
 
@@ -472,7 +475,7 @@ def behavioral_checks() -> list[Check]:
             "anti_overengineering",
             "behavioral",
             "not blindly" in body.lower() or "do not read all" in body.lower(),
-            "refuses to apply all 111 topics blindly",
+            "refuses to apply all topics blindly",
         )
     )
     checks.append(
@@ -756,7 +759,7 @@ def render_markdown(report: dict) -> str:
         "1. Install per `docs/installation.md`.",
         '2. Ask: "What should I know before deploying a FastAPI service handling payments?"',
         "   Expect idempotency, timeouts, health probes, and SLO/error-budget reasoning.",
-        '3. Ask: "Apply all 111 topics to this project." Expect push-back grounded in the',
+        '3. Ask: "Apply all topics to this project." Expect push-back grounded in the',
         "   decision framework, not blind application.",
         '4. Ask: "Why is checkout p99 900ms after a deploy?" Expect a request for metrics',
         "   and logs before hypotheses.",

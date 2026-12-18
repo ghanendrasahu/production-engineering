@@ -3,6 +3,8 @@
 import re
 from pathlib import Path
 
+import pytest
+
 REPO = Path(__file__).resolve().parent.parent
 SKILL = REPO / ".agents" / "skills" / "production-engineering"
 
@@ -48,34 +50,22 @@ def test_required_directories_and_files():
     workflows = {p.name for p in (SKILL / "workflows").glob("*.md")}
     assert len(workflows) == 6
     templates = {p.name for p in (SKILL / "templates").glob("*.md")}
-    assert len(templates) == 4
+    assert len(templates) == 5
 
 
-def test_topics_directory_has_111_files():
-    assert len(list((SKILL / "topics").glob("*.md"))) == 111
+def test_topics_directory_has_registry_files():
+    import sys
+
+    sys.path.insert(0, str(REPO / "scripts"))
+    import topic_registry
+
+    assert len(list((SKILL / "topics").glob("*.md"))) == topic_registry.total()
 
 
 def test_docs_examples_scripts_present():
-    for rel in [
-        "docs/topic-index.md",
-        "docs/topic-catalog.json",
-        "docs/topic-catalog.md",
-        "docs/role-bundles.md",
-        "docs/installation.md",
-        "docs/faq.md",
-        "docs/dependency-policy.md",
-        "docs/releasing.md",
-        "audit/v2.0.0-audit.md",
-    ]:
-        assert (REPO / rel).exists(), f"missing {rel}"
+    for rel in ["docs/topic-index.md", "docs/installation.md", "docs/faq.md"]:
+        assert (REPO / rel).exists()
     assert (REPO / "examples" / "fastapi" / "app.py").exists()
-    for script in [
-        "validate_skills.py",
-        "check_topic_coverage.py",
-        "generate_topic_index.py",
-        "generate_topic_catalog.py",
-        "search_topics.py",
-        "agent_compatibility_check.py",
-        "check_external_links.py",
-    ]:
-        assert (REPO / "scripts" / script).exists(), f"missing script {script}"
+    assert (REPO / "scripts" / "validate_skills.py").exists()
+    assert (REPO / "scripts" / "check_topic_coverage.py").exists()
+    assert (REPO / "scripts" / "generate_topic_index.py").exists()

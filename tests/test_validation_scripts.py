@@ -13,12 +13,13 @@ sys.path.insert(0, str(REPO / "scripts"))
 import check_topic_coverage  # noqa: E402
 import generate_topic_index  # noqa: E402
 import validate_skills  # noqa: E402
+import topic_registry as registry  # noqa: E402
 
 
 def test_topic_coverage_cli_passes(capsys):
     assert check_topic_coverage.main() == 0
     out = capsys.readouterr().out
-    assert "topics checked: 111" in out
+    assert f"topics checked: {registry.total()}" in out
     assert "problems: 0" in out
 
 
@@ -30,8 +31,8 @@ def test_validate_skills_cli_passes(capsys):
 
 def test_topic_index_render_contains_all_topics():
     rendered = generate_topic_index.render()
-    assert "All 111 topics" in rendered
-    assert rendered.count("| [") == 111
+    assert f"All {registry.total()} topics" in rendered
+    assert rendered.count("| [") == registry.total()
 
 
 def test_topic_index_check_mode(monkeypatch, capsys):

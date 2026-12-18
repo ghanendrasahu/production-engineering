@@ -12,9 +12,14 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "scripts"))
+
+import topic_registry as registry  # noqa: E402
+
 SKILL = REPO / ".agents" / "skills" / "production-engineering"
 TOPICS = SKILL / "topics"
 NAME = re.compile(r"^(\d{3})-([a-z0-9-]+)\.md$")
+EXPECTED_TOPICS = registry.total()
 
 REQUIRED_SECTIONS = [
     "## 1. Topic name and metadata",
@@ -47,50 +52,44 @@ REQUIRED_SECTIONS = [
 # regex objects: the scanner reports only the file and a generic finding so a
 # match is never echoed into logs.
 SECRET_PATTERNS = [
-    re.compile(r"sk-[A-Za-z0-9]{20,}"),  # OpenAI-style key
-    re.compile(r"AKIA[0-9A-Z]{16}"),  # AWS access key id
-    re.compile(r"ghp_[A-Za-z0-9]{30,}"),  # GitHub personal access token
-    re.compile(r"gho_[A-Za-z0-9]{30,}"),  # GitHub OAuth token
-    re.compile(r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----"),  # private key
-    re.compile(r"(?<![\w.])password\s*[:=]\s*['\"][^'\"]{8,}", re.I),
+    (re.compile(r"sk-[A-Za-z0-9]{20,}"), "OpenAI-style key"),
+    (re.compile(r"AKIA[0-9A-Z]{16}"), "AWS access key id"),
+    (re.compile(r"ghp_[A-Za-z0-9]{30,}"), "GitHub personal access token"),
+    (re.compile(r"gho_[A-Za-z0-9]{30,}"), "GitHub OAuth token"),
+    (
+        re.compile(r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+        "private key block",
+    ),
+    (
+        re.compile(r"(?<![\w.])password\s*[:=]\s*['\"][^'\"]{8,}", re.I),
+        "hardcoded password",
+    ),
 ]
 
 PLACEHOLDER = re.compile(r"\b(TODO|TBD|FIXME|XXX\b|lorem ipsum)", re.I)
 LINK = re.compile(r"\]\(([^)]+)\)")
-SKIP_DIRS = {
-    ".git",
-    ".venv",
-    "venv",
-    "node_modules",
-    "__pycache__",
-    ".pytest_cache",
-    "dist",
-    "build",
-}
-
-
-def md_files():
-    for p in REPO.rglob("*.md"):
-        if SKIP_DIRS & set(p.parts):
-            continue
-        yield p
 
 
 def main() -> int:
-    problems = []
-
-    def sanitize_problem_message(msg: str) -> str:
-        if ": possible " in msg:
-            return "secret-scan finding detected (details redacted)"
-        return msg
+    problems: list[str] = []
 
     def check(cond, msg):
         if not cond:
-            problems.append(sanitize_problem_message(msg))
+            problems.append(msg)
+
+    def md_files():
+        for p in SKILL.rglob("*.md"):
+            yield p
+        for p in [REPO / "README.md", REPO / "CONTRIBUTING.md"]:
+            if p.exists():
+                yield p
 
     # --- 1. topic file naming and content
     topic_files = sorted(TOPICS.glob("*.md"))
-    check(len(topic_files) == 111, f"expected 111 topic files, found {len(topic_files)}")
+    check(
+        len(topic_files) == EXPECTED_TOPICS,
+        f"expected {EXPECTED_TOPICS} topic files, found {len(topic_files)}",
+    )
     for p in topic_files:
         m = NAME.match(p.name)
         check(bool(m), f"bad topic filename: {p.name}")
@@ -131,21 +130,19 @@ def main() -> int:
             if target and not path.exists():
                 problems.append(f"{p.name}: broken link -> {target}")
 
-    # --- 4. secret scan (whole repo minus generated/vendor directories)
+    # --- 4. secret scan (whole repo minus .git)
     for p in REPO.rglob("*"):
         if (
             not p.is_file()
-            or (SKIP_DIRS & set(p.parts))
+            or ".git" in p.parts
+            or ".venv" in p.parts
             or p.suffix.lower()
             not in {".md", ".py", ".yml", ".yaml", ".txt", ".toml", ".json"}
         ):
             continue
         text = p.read_text(encoding="utf-8", errors="ignore")
-        for pattern in SECRET_PATTERNS:
-            if pattern.search(text):
-                problems.append(
-                    f"{p.relative_to(REPO)}: credential-like pattern detected"
-                )
+        for pattern, label in SECRET_PATTERNS:
+            check(not pattern.search(text), f"{p.relative_to(REPO)}: possible {label}")
 
     print(f"files scanned; problems: {len(problems)}")
     for p in problems:
