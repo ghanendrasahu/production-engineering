@@ -157,7 +157,7 @@ Version prompts, policies, and tool schemas together. Ship policy changes in sha
 ## 24. Further reading and authoritative references
 
 - [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
-- [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+- [NIST AI Risk Management Framework](https://www.nist.gov/artificial-intelligence)
 - [AI engineering reference](../references/ai-engineering.md)
 
 **Related topics in this library:** `#67 Secrets Management`, `#68 IAM`, `#74 WAF`, `#78 SQL Injection`, `#80 SSRF`, `#101 Webhooks`, `#119 Agent Tool Safety`.

@@ -147,7 +147,7 @@ Ship tools disabled by default, enable read-only capabilities first, and canary 
 ## 24. Further reading and authoritative references
 
 - [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
-- [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+- [NIST AI Risk Management Framework](https://www.nist.gov/artificial-intelligence)
 - [AI engineering reference](../references/ai-engineering.md)
 
 **Related topics in this library:** `#14 Idempotency`, `#20 Dead Letter Queues`, `#38 Distributed Locks`, `#51 Feature Flags`, `#67 Secrets Management`, `#68 IAM`, `#112 Prompt Injection`, `#118 LLM Output Validation & Guardrails`.

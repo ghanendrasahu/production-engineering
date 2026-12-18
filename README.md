@@ -11,9 +11,9 @@
 [![Latest release](https://img.shields.io/github/v/release/ghanendrasahu/production-engineering)](https://github.com/ghanendrasahu/production-engineering/releases)
 [![Contributors](https://img.shields.io/github/contributors/ghanendrasahu/production-engineering)](https://github.com/ghanendrasahu/production-engineering/graphs/contributors)
 
-An open-source production engineering knowledge base and reusable agent skill — **111 deep topics** — covering backend systems, reliability, infrastructure, distributed systems and AI engineering. Built for developers and AI coding agents alike.
+An open-source production engineering knowledge base and reusable agent skill — **121 deep topics** — covering backend systems, reliability, infrastructure, distributed systems and AI engineering. Built for developers and AI coding agents alike.
 
-[**Browse the 111 topics**](#the-111-topics) · [Install](#installation) · [Usage](docs/usage.md) · [Supported agents](docs/supported-agents.md)
+[**Browse the 121 topics**](#the-121-topics) · [Install](#installation) · [Usage](docs/usage.md) · [Catalog UI](docs/ui.md) · [Supported agents](docs/supported-agents.md)
 
 </div>
 
@@ -38,18 +38,18 @@ The core knowledge in this repository is **plain Markdown** and is fully useful 
 
 | Guarantee | Detail |
 |---|---|
-| 111 topics, numbered 1–111 | Original scope preserved — no omissions, no renames |
+| 121 topics, numbered 1–121 | Topics 1–111 frozen; 112+ append-only proposals |
 | 24-section deep documents | Mechanism → implementation → failure modes → testing → checklists |
 | Agent-first format | OpenCode-compatible `.agents/skills/` discovery + portable Markdown |
 | Real-world focused | FastAPI, Python, PostgreSQL, Redis, Kafka/RabbitMQ, Kubernetes, Terraform, LLM/RAG systems |
 | Validated in CI | Numbering, structure, links, frontmatter — checked on every push |
 | Community-governed | MIT, Contributor Covenant, security policy, roadmap |
 
-## The 111 Topics (index)
+## The 121 Topics (index)
 
 Compact map; full documents with paths in [docs/topic-index.md](docs/topic-index.md).
 
-All 111 topics, numbered 1–111, grouped by category. Topic IDs are stable forever — docs are never renumbered.
+All 121 topics, numbered 1–121, grouped by category. Topic IDs are stable forever — docs are never renumbered. Topics 1–111 are the frozen original scope; 112+ are accepted append-only extensions.
 
 | # | Topic (path) | Category |
 |---|---|---|
@@ -164,6 +164,16 @@ All 111 topics, numbered 1–111, grouped by category. Topic IDs are stable fore
 | 109 | [Production Incidents](.agents/skills/production-engineering/topics/109-production-incidents.md) | J |
 | 110 | [On-Call](.agents/skills/production-engineering/topics/110-on-call.md) | J |
 | 111 | [Postmortems](.agents/skills/production-engineering/topics/111-postmortems.md) | J |
+| 112 | [Prompt Injection](.agents/skills/production-engineering/topics/112-prompt-injection.md) | K |
+| 113 | [Retrieval-Augmented Generation](.agents/skills/production-engineering/topics/113-retrieval-augmented-generation.md) | K |
+| 114 | [Vector Databases](.agents/skills/production-engineering/topics/114-vector-databases.md) | K |
+| 115 | [Embedding Pipelines](.agents/skills/production-engineering/topics/115-embedding-pipelines.md) | K |
+| 116 | [LLM Evaluation & Eval Gates](.agents/skills/production-engineering/topics/116-llm-evaluation-and-eval-gates.md) | K |
+| 117 | [LLM Cost & Token Budgets](.agents/skills/production-engineering/topics/117-llm-cost-and-token-budgets.md) | K |
+| 118 | [LLM Output Validation & Guardrails](.agents/skills/production-engineering/topics/118-llm-output-validation-and-guardrails.md) | K |
+| 119 | [Agent Tool Safety](.agents/skills/production-engineering/topics/119-agent-tool-safety.md) | K |
+| 120 | [Model Routing & Fallbacks](.agents/skills/production-engineering/topics/120-model-routing-and-fallbacks.md) | K |
+| 121 | [LLM Streaming & Cancellation](.agents/skills/production-engineering/topics/121-llm-streaming-and-cancellation.md) | K |
 
 ## By Category
 
@@ -207,12 +217,16 @@ All 111 topics, numbered 1–111, grouped by category. Topic IDs are stable fore
 
 109 Production Incidents, 110 On-Call, 111 Postmortems
 
+### Category K — AI & LLM Systems Engineering (10 topics)
+
+112 Prompt Injection, 113 Retrieval-Augmented Generation, 114 Vector Databases, 115 Embedding Pipelines, 116 LLM Evaluation & Eval Gates, 117 LLM Cost & Token Budgets, 118 LLM Output Validation & Guardrails, 119 Agent Tool Safety, 120 Model Routing & Fallbacks, 121 LLM Streaming & Cancellation
+
 ## Repository Architecture
 
 ```
 .agents/skills/production-engineering/
 ├── SKILL.md                 # activation contract: when to load, decision framework, risks
-├── topics/                  # 111 topic docs, NNN-slug.md, 24 sections each
+├── topics/                  # 121 topic docs, NNN-slug.md, 24 sections each
 ├── references/              # 15 deep references (architecture, backend, distributed, reliability,
 │                            #   security, performance, observability, infrastructure, deployment,
 │                            #   testing, database, networking, ai-engineering, incident-management,
@@ -220,7 +234,8 @@ All 111 topics, numbered 1–111, grouped by category. Topic IDs are stable fore
 ├── workflows/               # 6 playbooks (new service, readiness, perf, incident, security, architecture)
 └── templates/               # ADR, technical design doc, incident report, readiness checklist
 docs/                        # installation, usage, agents, architecture, topic index, FAQ
-examples/                    # fastapi skeleton, distributed system (RabbitMQ), AI agent orchestrator, DB resilience
+examples/                    # FastAPI, RabbitMQ, AI agent orchestrator, DB resilience
+ui/                          # optional offline Streamlit topic catalog
 scripts/                     # validate_skills.py · check_topic_coverage.py · generate_topic_index.py
 tests/                       # pytest suite (structure, coverage, metadata)
 .github/                     # CI (validate on push/PR), issue templates, PR template
@@ -324,7 +339,7 @@ Contributions welcome — from first-PR documentation fixes to new topic proposa
 git clone https://github.com/ghanendrasahu/production-engineering.git
 cd production-engineering
 python -m pip install pytest
-python scripts/check_topic_coverage.py    # 111/111 expected
+python scripts/check_topic_coverage.py    # 121/121 expected
 python scripts/validate_skills.py         # 0 problems expected
 pytest tests/ -q                          # all green expected
 ```
@@ -337,11 +352,11 @@ See [GitHub Milestones](https://github.com/ghanendrasahu/production-engineering/
 
 - **v1.1.0** — live example verification (FastAPI + RabbitMQ), Dependabot PRs merged, 22 broken reference links fixed, agent compatibility review, community readiness (merged; consolidated into v1.2.0 — no separate tag was created)
 - **v1.2.0** — governance (branch protection), live Docker CI integration, agent compatibility suite, review matrix, DB resilience example (current)
-- **v2.0** — 112+ topics via proposal process · catalog listings · localization (de, hi, pt, es)
+- **v2.0** — 121 topics via proposal process · offline catalog UI · AI/LLM systems category · localization (de, hi, pt, es)
 
 ## Version & Changelog
 
-Current: **v1.2.0** — see [CHANGELOG.md](CHANGELOG.md) and [releases](https://github.com/ghanendrasahu/production-engineering/releases).
+Current: **v1.3.0** — see [CHANGELOG.md](CHANGELOG.md) and [releases](https://github.com/ghanendrasahu/production-engineering/releases).
 
 ## License
 

@@ -141,7 +141,7 @@ Make the gate a required CI or release-pipeline check, pin evaluator versions, a
 ## 24. Further reading and authoritative references
 
 - [AI engineering reference](../references/ai-engineering.md)
-- [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+- [NIST AI Risk Management Framework](https://www.nist.gov/artificial-intelligence)
 - [HELM evaluation framework](https://crfm.stanford.edu/helm/latest/)
 
 **Related topics in this library:** `#51 Feature Flags`, `#53 Canary Releases`, `#58 Monitoring`, `#63 SLOs`, `#66 Observability`, `#87 Chaos Engineering`, `#117 LLM Cost & Token Budgets`, `#118 LLM Output Validation & Guardrails`.

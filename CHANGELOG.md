@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] — 2026-12-18
+
+### Added
+
+- **AI & LLM Systems Engineering** Category K with ten append-only topics (112–121): prompt injection, RAG, vector databases, embedding pipelines, eval gates, token budgets, output guardrails, agent tool safety, model routing, and streaming cancellation
+- **Offline Streamlit catalog UI** at `ui/app.py` with search, category filtering, topic reader, and Markdown download; no network calls or telemetry
+- **Append-only topic registry** (`scripts/topic_registry.py`) that freezes topics 1–111 and proposal-gates 112+
+- **Accepted extension proposal** for the AI/LLM topic set under `docs/proposals/`
+
+### Changed
+
+- Validation, compatibility checks, tests, README, skill manifest, and generated topic index now support 121 topics while preserving the original 1–111 scope
+- Each new topic was landed in its own commit for granular review and rollback
+
 ## [1.2.0] — 2026-11-09
 
 ### Added

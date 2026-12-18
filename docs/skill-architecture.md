@@ -51,7 +51,7 @@ Repo-level extras: `docs/` (human docs), `examples/` (runnable), `scripts/` (val
 ## The Topic Document Contract (every topic complies)
 
 1. **Linking policy** — topics link across to each other by `#number Name`; references and topics may link by relative path. No external link is required for correctness (they are "further reading", not normative).
-2. **Numbering is forever** — 1–111; slugs stable; additions require a proposal (`.github/ISSUE_TEMPLATE/new_skill_proposal.md`) and are appended as 112+.
+2. **Numbering is forever** — topics 1–111 are frozen; slugs are stable; additions require a proposal (`.github/ISSUE_TEMPLATE/new_skill_proposal.md`) and are appended as 112+.
 3. **Self-containment** — a topic opened cold must be comprehensible; deep context lives in references.
 4. **Structure** — YAML frontmatter (`topic`, `title`, `category`, `skill`, `status`) then 24 fixed sections (metadata → what/why → mechanism → use/don't → implementation → production → code → FastAPI → distributed → AI → security → performance → common mistakes/anti-patterns → monitoring → testing → deployment → checklist → troubleshooting → further reading).
 5. **Verification over vibes** — every topic carries metrics to emit (§19), a test strategy (§20), and a readiness checklist (§22). If a claim can't be checked, it doesn't belong.
@@ -65,7 +65,7 @@ Repo-level extras: `docs/` (human docs), `examples/` (runnable), `scripts/` (val
 
 ## Invariants Enforced by CI
 
-- 111 topics, numbers 1–111, filenames `NNN-slug.md` matching number+slug rule
+- Registry topics are contiguous and unique, with 1–111 frozen and 112+ proposal-gated; filenames `NNN-slug.md` match the number+slug rule
 - frontmatter valid; 24 sections present per topic
 - all relative links inside the skill resolve
 - no secrets/tokens (regex scan)

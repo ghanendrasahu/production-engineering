@@ -17,13 +17,13 @@ and checklists to design, build, review, and operate production software profess
 ```
 .agents/skills/production-engineering/
 â”œâ”€â”€ SKILL.md              â† you are here (activation + decision framework)
-â”œâ”€â”€ topics/               â† 111 topic documents (001..111), 24 sections each
+â”œâ”€â”€ topics/               â† 121 topic documents (001..121), 24 sections each
 â”œâ”€â”€ references/           â† 15 deep-dive files (architecture, security, â€¦)
 â”œâ”€â”€ workflows/            â† operational playbooks (deploy, incident, review)
 â””â”€â”€ templates/            â† ADRs, design docs, incident reports, checklists
 ```
 
-Topics are numbered **1â€“111** with stable slugs (`topics/001-rate-limiting.md` â€¦).
+Topics are numbered **1â€“121** with stable slugs (`topics/001-rate-limiting.md` â€¦). Topics 1â€“111 are frozen; 112+ are append-only accepted proposals.
 Read [docs/topic-index.md](../../../docs/topic-index.md) for the full map.
 
 ## When to Activate This Skill
@@ -46,7 +46,7 @@ Activate when the task involves ANY of:
 - Throwaway scripts the user explicitly wants minimal (respect that; say what you'd defer).
 - Definitions-only questions that any docs answer (fetch official docs instead).
 
-## How to Load the Right Knowledge (do not read all 111 topics)
+## How to Load the Right Knowledge (do not read all 121 topics)
 
 1. **Classify the task** against the categories: A backend/APIs Â· B data & distributed systems Â· C deploy/ops Â· D security Â· E migrations Â· F DR/reliability Â· G performance Â· H networking Â· I infrastructure Â· J incidents.
 2. **Map to candidate topics** using `docs/topic-index.md` or filename search (`ls topics/ | grep <keyword>`).
@@ -55,7 +55,7 @@ Activate when the task involves ANY of:
 5. **Apply the Decision Framework** (below) before recommending anything.
 6. **Pull the workflow + checklist** for the task from `workflows/` and `templates/`.
 
-Rule: **retrieve narrow, apply deep — and never blindly apply all 111 topics to a project.** A topic doc unread is a misconception waiting; the whole library is noise. Targeted reads win.
+Rule: **retrieve narrow, apply deep — and never blindly apply all 121 topics to a project.** A topic doc unread is a misconception waiting; the whole library is noise. Targeted reads win. AI/LLM work maps to Category K topics 112–121.
 
 ## Decision Framework â€” Think Like a Production Engineer
 
@@ -110,7 +110,7 @@ See `workflows/architecture-review.md` for the full playbook.
 
 | Need | Path |
 | --- | --- |
-| Topic index (111 topics) | `../../docs/topic-index.md` |
+| Topic index (121 topics) | `../../docs/topic-index.md` |
 | Coverage matrix | `../../docs/topic-index.md` (or README) |
 | Deep references | `references/*.md` (15 files: architecture, backend, distributed, reliability, security, performance, observability, infrastructure, deployment, testing, ai-engineering, database-engineering, networking, incident-management, engineering-checklists) |
 | Playbooks | `workflows/*.md` (new-service, production-readiness, performance-optimization, incident-response, security-review, architecture-review) |

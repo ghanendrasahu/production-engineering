@@ -139,6 +139,6 @@ Version route tables and provider adapters, start in shadow mode, and canary pro
 
 - [AI engineering reference](../references/ai-engineering.md)
 - [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/semconv/)
-- [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+- [NIST AI Risk Management Framework](https://www.nist.gov/artificial-intelligence)
 
 **Related topics in this library:** `#10 Circuit Breakers`, `#11 Timeouts`, `#12 Retries`, `#13 Exponential Backoff`, `#51 Feature Flags`, `#53 Canary Releases`, `#63 SLOs`, `#88 Cost Optimization`, `#117 LLM Cost & Token Budgets`, `#121 LLM Streaming & Cancellation`.

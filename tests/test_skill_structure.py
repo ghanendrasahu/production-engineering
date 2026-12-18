@@ -54,7 +54,10 @@ def test_required_directories_and_files():
 
 
 def test_topics_directory_has_registry_files():
-    from scripts import topic_registry
+    import sys
+
+    sys.path.insert(0, str(REPO / "scripts"))
+    import topic_registry
 
     assert len(list((SKILL / "topics").glob("*.md"))) == topic_registry.total()
 

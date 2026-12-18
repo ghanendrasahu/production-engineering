@@ -6,7 +6,7 @@ Production Engineering Skills is a community knowledge library. Here is how to g
 
 - **Search first**: use GitHub code search scoped to this repository — e.g. `repo:ghanendrasahu/production-engineering idempotency` — before asking.
 - **Ask in [Discussions](https://github.com/ghanendrasahu/production-engineering/discussions)** — the fastest channel for usage questions, architecture reviews, and "which pattern should I use?".
-- **Browse the topic index**: [docs/topic-index.md](docs/topic-index.md) maps all 111 topics to their documents and file references.
+- **Browse the topic index**: [docs/topic-index.md](docs/topic-index.md) maps all 121 topics to their documents and file references.
 
 ## What to Ask Where
 

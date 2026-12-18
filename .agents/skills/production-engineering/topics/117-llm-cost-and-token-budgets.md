@@ -144,6 +144,6 @@ Version pricing tables and quota configuration. Shadow accounting before enforce
 
 - [AI engineering reference](../references/ai-engineering.md)
 - [OpenTelemetry metrics](https://opentelemetry.io/docs/specs/otel/metrics/)
-- [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+- [NIST AI Risk Management Framework](https://www.nist.gov/artificial-intelligence)
 
 **Related topics in this library:** `#1 Rate Limiting`, `#11 Timeouts`, `#12 Retries`, `#44 Backpressure`, `#61 Metrics`, `#88 Cost Optimization`, `#90 Serverless Limits`, `#116 LLM Evaluation & Eval Gates`, `#120 Model Routing & Fallbacks`.

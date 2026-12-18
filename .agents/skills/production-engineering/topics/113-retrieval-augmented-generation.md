@@ -152,7 +152,7 @@ Use versioned indexes and aliases, dual-run retrieval during migrations, and can
 ## 24. Further reading and authoritative references
 
 - [AI engineering reference](../references/ai-engineering.md)
-- [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+- [NIST AI Risk Management Framework](https://www.nist.gov/artificial-intelligence)
 - [Information retrieval overview](https://nlp.stanford.edu/IR-book/)
 
 **Related topics in this library:** `#2 Caching`, `#14 Idempotency`, `#20 Dead Letter Queues`, `#35 Eventual Consistency`, `#67 Secrets Management`, `#68 IAM`, `#114 Vector Databases`, `#115 Embedding Pipelines`.

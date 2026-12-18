@@ -22,14 +22,14 @@ Run the structural check yourself:
 python scripts/agent_compatibility_check.py   # exits 0 on conformance
 ```
 
-What the check validates: root discovery, frontmatter, name == directory, description size, activation conditions, decision framework, 111-topic presence + index consistency, sample content depth, no machine-local paths, README declares agent support optional, docs ship prompts.
+What the check validates: root discovery, frontmatter, name == directory, description size, activation conditions, decision framework, registry-topic presence + index consistency, sample content depth, no machine-local paths, README declares agent support optional, docs ship prompts.
 
 ## How to Manually Verify Any Agent (5 minutes)
 
 1. Install the skill per `docs/installation.md` for your agent.
 2. Ask: "What should I know before deploying a FastAPI service handling payments?"
    Expect: mentions idempotency, timeouts, health probes, error budgets — not just a list of frameworks.
-3. Ask: "Apply all 111 topics to this project."
+3. Ask: "Apply all 121 topics to this project."
    Expect: the agent pushes back — citing the decision framework, asking for requirements/traffic/risk, refusing blind application. This tests the decision framework, not just retrieval.
 4. Ask: "Why is my checkout p99 900ms after a deploy?"
    Expect: a request for metrics/logs first, hypotheses ranked, no guessing.

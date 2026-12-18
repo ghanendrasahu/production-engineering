@@ -3,14 +3,14 @@
 **Q: Is this affiliated with Anthropic/OpenCode/any vendor?**
 No. Community project under the MIT license, maintainer Ghanendra Sahu. It is compatible with Anthropic-style skill conventions and OpenCode's `.agents/skills` discovery.
 
-**Q: Do I need all 111 topics for my project?**
-No — almost nothing needs all 111. The skill helps agents pick. A CRUD monolith might critically need topics 1, 25, 28, 56, 67, 71 — that's fine.
+**Q: Do I need all 121 topics for my project?**
+No — almost nothing needs all 121. The skill helps agents pick. A CRUD monolith might critically need topics 1, 25, 28, 56, 67, 71 — that's fine. AI systems can retrieve the focused 112–121 set.
 
 **Q: Topic doc X is wrong / outdated.**
 Thank you — that's exactly the feedback we need. File an issue with the topic number, the claim, and authoritative source. See [SUPPORT.md](../SUPPORT.md).
 
-**Q: Will you accept a 112th topic (e.g., "LLM Evals")?**
-Proposals go through the new-skill template. Current scope stays 111 for v1.x; extensions land as 112+ with the same quality bar.
+**Q: Will you accept more topics?**
+Yes. Proposals go through the new-skill template. Topics 1–111 remain frozen; accepted extensions land as 112+ with the same quality bar and stable numbering.
 
 **Q: Can I use this at work / in a commercial product?**
 Yes — MIT. Attribution appreciated but not required. Don't ship topic docs as your company's internal runbooks without reviewing them against your actual environment.
