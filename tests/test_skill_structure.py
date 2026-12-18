@@ -50,7 +50,7 @@ def test_required_directories_and_files():
     workflows = {p.name for p in (SKILL / "workflows").glob("*.md")}
     assert len(workflows) == 6
     templates = {p.name for p in (SKILL / "templates").glob("*.md")}
-    assert len(templates) == 4
+    assert len(templates) == 5
 
 
 def test_topics_directory_has_registry_files():

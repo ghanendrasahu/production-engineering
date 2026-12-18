@@ -10,6 +10,8 @@ All notable changes to this project are documented here. The format is based on 
 - **Offline Streamlit catalog UI** at `ui/app.py` with search, category filtering, topic reader, and Markdown download; no network calls or telemetry
 - **Append-only topic registry** (`scripts/topic_registry.py`) that freezes topics 1–111 and proposal-gates 112+
 - **Accepted extension proposal** for the AI/LLM topic set under `docs/proposals/`
+- **AI-first application readiness checklist** with universal controls, chat/RAG/agent/API/batch profiles, runtime overlays, evidence requirements, and SHIP verdict rules
+- **Checklist UI mode** in the Streamlit catalog with session-local progress and Markdown export
 
 ### Changed
 

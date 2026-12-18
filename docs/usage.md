@@ -11,7 +11,7 @@
 2. **Load narrowly**: open only the candidate topics (`docs/topic-index.md`) — usually 2–5.
 3. **Classify each recommendation** with the CRITICAL/HIGH/MEDIUM/LOW/NOT-APPLICABLE table from SKILL.md. Challenge any CRITICAL without evidence.
 4. **Ask for the plan, not the code** — the agent should propose: approach → trade-offs → verification → rollout/rollback → only then code.
-5. **Gate on checklists**: deployment → `checklists`/`templates/production-readiness-checklist.md`; security → `workflows/security-review.md`; data → `database-review`-style checks in the audit template.
+5. **Gate on checklists**: AI apps → `docs/application-readiness-checklist.md` and `templates/application-readiness-checklist.md`; deployment → `templates/production-readiness-checklist.md`; security → `workflows/security-review.md`; data → database checks in the audit template.
 6. **Record decisions**: ADR for anything you'll forget the reason for (`templates/architecture-decision-record.md`).
 
 ## Prompts That Work (steal these)
@@ -45,6 +45,14 @@ night's deploy. Walk me through systematic triage with concrete queries.
 @production-engineering We need to add a NOT NULL column to orders
 (110M rows). Produce expand/contract plan with zero downtime and the
 rollback at each step.
+```
+
+**AI application readiness:**
+
+```
+@production-engineering Run the AI application readiness checklist for this agent.
+Use the RAG and Agent/Tool-using profiles, require evidence for every pass,
+classify CRITICAL/HIGH/MEDIUM, and return SHIP / SHIP WITH FIXES / DO NOT SHIP.
 ```
 
 **Teach me:**

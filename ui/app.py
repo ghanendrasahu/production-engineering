@@ -7,6 +7,8 @@ from pathlib import Path
 
 import streamlit as st
 
+from checklists import PROFILES, checklist_for, markdown_for
+
 ROOT = Path(__file__).resolve().parents[1]
 TOPICS_DIR = ROOT / ".agents" / "skills" / "production-engineering" / "topics"
 REGISTRY_PATH = ROOT / "scripts" / "topic_registry.py"
@@ -126,6 +128,53 @@ def render_topic(topic: dict[str, object]) -> None:
     )
 
 
+def render_checklist() -> None:
+    """Render an AI-first readiness checklist with session-local progress."""
+    ai_profiles = [
+        "Chat / Copilot",
+        "RAG / Knowledge",
+        "Agent / Tool-using",
+        "AI API / Feature",
+        "Batch / ML Pipeline",
+    ]
+    other_profiles = [name for name in PROFILES if name not in ai_profiles]
+    profile = st.selectbox("Application profile", ai_profiles + other_profiles)
+    items = checklist_for(profile)
+    checked = {
+        item["id"]
+        for item in items
+        if st.session_state.get(f"checklist_{profile}_{item['id']}", False)
+    }
+    st.subheader(f"{profile} readiness")
+    st.caption("Check an item only when you can attach evidence. This progress is local to the current browser session.")
+    progress = len(checked) / len(items) if items else 0
+    st.progress(progress, text=f"{len(checked)} of {len(items)} checks complete")
+    if profile in ai_profiles:
+        st.info("AI-first review: complete this profile plus the universal baseline and the runtime overlay that hosts it.")
+
+    sections = [("Universal baseline", items[: len(items) - len(PROFILES[profile])]), (profile, items[len(items) - len(PROFILES[profile]) :])]
+    for section, section_items in sections:
+        st.markdown(f"### {section}")
+        for item in section_items:
+            st.checkbox(
+                f"{item['severity']} · {item['text']}",
+                key=f"checklist_{profile}_{item['id']}",
+                help=f"Evidence: {item['evidence']}",
+            )
+    checked = {
+        item["id"]
+        for item in items
+        if st.session_state.get(f"checklist_{profile}_{item['id']}", False)
+    }
+    st.download_button(
+        "Download checklist Markdown",
+        data=markdown_for(profile, checked),
+        file_name=f"{profile.lower().replace(' ', '-').replace('/', '-')}-readiness-checklist.md",
+        mime="text/markdown",
+        use_container_width=True,
+    )
+
+
 topics = catalog()
 category_names = {str(t["category"]): str(t["category_name"]) for t in topics}
 
@@ -150,6 +199,15 @@ for col, value, label in zip(
         st.markdown(f'<div class="stat"><strong>{value}</strong><span>{label}</span></div>', unsafe_allow_html=True)
 
 st.sidebar.markdown("## Explore the library")
+mode = st.sidebar.radio("View", ["Topic library", "Readiness checklist"], label_visibility="collapsed")
+if mode == "Readiness checklist":
+    st.markdown("# AI application readiness")
+    st.caption("A practical evidence checklist for chat apps, RAG, agents, AI APIs, and model pipelines.")
+    render_checklist()
+    st.divider()
+    st.caption("Checklist source: docs/application-readiness-checklist.md · progress is not persisted")
+    st.stop()
+
 query = st.sidebar.text_input("Search topics", placeholder="e.g. token budget, queues, TLS")
 selected_category = st.sidebar.selectbox(
     "Category", ["All categories"] + sorted(category_names, key=lambda c: (c != "K", c))

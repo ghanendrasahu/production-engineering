@@ -114,7 +114,8 @@ See `workflows/architecture-review.md` for the full playbook.
 | Coverage matrix | `../../docs/topic-index.md` (or README) |
 | Deep references | `references/*.md` (15 files: architecture, backend, distributed, reliability, security, performance, observability, infrastructure, deployment, testing, ai-engineering, database-engineering, networking, incident-management, engineering-checklists) |
 | Playbooks | `workflows/*.md` (new-service, production-readiness, performance-optimization, incident-response, security-review, architecture-review) |
-| Templates | `templates/*.md` (ADR, design doc, incident report, readiness checklist) |
+| Templates | `templates/*.md` (ADR, design doc, incident report, readiness checklists) |
+| AI app checklist | `../../docs/application-readiness-checklist.md` + `templates/application-readiness-checklist.md` |
 | Examples | `../../examples/fastapi/`, `../../examples/distributed-systems/`, `../../examples/ai-agent-systems/` |
 
 ## Output Discipline

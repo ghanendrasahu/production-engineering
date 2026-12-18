@@ -25,6 +25,12 @@ AI coding agents write code faster than ever. What they still miss is **engineer
 what to measure before optimizing, what fails at 3 AM, what "works on my machine" hides, and which
 architecture is the simplest one that actually meets the requirements.
 
+This repository is also an **AI-coded application readiness checklist**: use the
+[AI Application Readiness Checklist](docs/application-readiness-checklist.md) to review any
+AI-generated app before shipping. It covers the universal baseline plus chat/copilot, RAG,
+agent/tool-using, AI API, batch/ML, web, mobile, worker, event-driven, serverless, and platform
+profiles. Every pass requires evidence; open CRITICAL items block shipment.
+
 Production Engineering Skills packages senior-staff-level reasoning — the patterns, failure modes,
 trade-offs, and checklists behind real production systems — into **agent-native documents** that get
 retrieved on demand. No fluff, no definition dumps: every topic tells an agent *when* to apply a
@@ -232,7 +238,7 @@ All 121 topics, numbered 1–121, grouped by category. Topic IDs are stable fore
 │                            #   testing, database, networking, ai-engineering, incident-management,
 │                            #   engineering-checklists)
 ├── workflows/               # 6 playbooks (new service, readiness, perf, incident, security, architecture)
-└── templates/               # ADR, technical design doc, incident report, readiness checklist
+└── templates/               # ADR, design doc, incident report, 2 readiness checklists
 docs/                        # installation, usage, agents, architecture, topic index, FAQ
 examples/                    # FastAPI, RabbitMQ, AI agent orchestrator, DB resilience
 ui/                          # optional offline Streamlit topic catalog
@@ -292,6 +298,10 @@ Every topic is plain Markdown at `.agents/skills/production-engineering/topics/N
 **RAG / LLM pipelines:**
 
 > `@production-engineering Design a RAG ingestion pipeline for 50k docs/day — queue choice, idempotency, DLQ, cost controls, eval gates.`
+
+**AI application readiness:**
+
+> `@production-engineering Run the AI application readiness checklist for this RAG agent. Mark CRITICAL/HIGH/MEDIUM, require evidence, and give me SHIP / SHIP WITH FIXES / DO NOT SHIP.`
 
 **Performance:**
 
