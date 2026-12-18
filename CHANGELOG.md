@@ -2,178 +2,21 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.3.0] — 2026-12-18
 
 ### Added
 
-- **Batch-1 source review** — topics 1–8 were checked against primary sources
-  (RFCs, official vendor and project documentation). The review metadata is
-  recorded in `REVIEWED_TOPICS` inside `scripts/generate_topic_catalog.py` and
-  flows into `docs/topic-catalog.json` and `docs/topic-catalog.md`. Five
-  factual corrections were applied to topics 001, 003, and 007; see
-  [`docs/review-matrix.md`](docs/review-matrix.md). This was an **AI-assisted**
-  pass and has **not** been countersigned by a human expert.
-- **pt-BR localization spike** — `docs/i18n/pt-BR/` carries the locale guide
-  and translations of topics 1–5, keeping the English section structure, code
-  blocks, and terms of art. Machine-assisted, pending native-speaker review.
-- **Manual release path** — `.github/workflows/release.yml` accepts
-  `workflow_dispatch` with a `version` input, so the idempotent build/attest/
-  publish path can be verified without pushing a tag. A `republish` input is
-  required before an already-published release's assets are replaced, and the
-  release tag is pinned to the commit that was actually built.
-
-### Fixed
-
-- **CLI CSV export** — `pe_cli export --format csv` no longer fails on topics
-  whose `primary_sources` are objects; each source renders as `title <url>`.
-- **Catalog validation** — `pe_cli validate` now checks the shape of every
-  `primary_sources` entry (a non-empty string, or an object with `title`,
-  `url`, and `retrieved`).
-- **Container image findings** — the distributed-systems example image clears
-  the OS package and pip-vendored dependency findings that the Trivy scan
-  reported, and the scan workflow now reports zero open code-scanning alerts.
-
-### Not Verified in This Change
-
-- Live agent sessions are only claimed when explicitly recorded; see
-  [`docs/agent-test-results.md`](docs/agent-test-results.md) for the current
-  matrix. Claude Code has no recorded session (the local CLI reports no
-  credit) and Cursor is not installed.
-- Batch 1 covered the load-bearing claims in topics 1–8. The remaining 103
-  topics are still `review_status: needs-review` with empty `primary_sources`,
-  and no human expert has countersigned the 8 that are recorded.
-- External links are checked for reachability by a warn-only workflow; a 200
-  response is not a fact-check.
-
-## [2.1.0] — 2026-12-09
-
-> Release engineering and offline tooling release. No topic IDs, titles, slugs,
-> categories, or catalog field names were renamed or renumbered from 2.0.0.
-
-### Added
-
-- **Offline CLI** — `pe_cli/` with `list`, `search`, `show`, `export`,
-  `validate`, `roles`, and `version`; JSON, Markdown, and CSV export; console
-  entry point `production-engineering`; no third-party dependencies. The
-  legacy `scripts/search_topics.py` interface remains as a wrapper.
-- **Release validator** — `scripts/validate_release.py` checks topic count and
-  numbering, skill structure, generated index/catalog drift, relative links,
-  secrets, machine-local paths, version metadata, and release-workflow
-  guardrails. Blocking findings and warnings are reported separately in
-  human-readable, JSON, and Markdown forms. Tests cover each category.
-- **Filtered release bundle** — `scripts/build_release_bundle.py` excludes
-  tests, caches, credentials, local databases, and build output; adds an
-  in-ZIP manifest and a sidecar manifest with source commit, build timestamp,
-  topic count, payload digest, final ZIP SHA-256, and validation status.
-- **Changelog-driven release notes** — `scripts/release_notes.py` includes
-  verification and upgrade instructions instead of GitHub-generated notes.
-- **Node.js example port** — `examples/node-service/` implements health,
-  readiness, metrics, idempotency, request limits, structured logs, timeouts,
-  graceful shutdown, a zero-dependency test suite, and a digest-pinned
-  non-root Dockerfile.
-- **Live Postgres CI job** — `Postgres integration (docker compose)` runs the
-  database-resilience proofs against the compose stack.
-- **Community and maintenance files** — `MAINTAINERS.md`, `CODEOWNERS`,
-  `ROADMAP.md`, triage guidance, release checklist, v2 issue/PR templates, and
-  label configuration.
-- **Review and localization preparation** — `docs/source-verification.md`,
-  `docs/source-review-backlog.md`, synthetic training case studies,
-  translation workflow/style guide/glossary, and locale-ready structure.
+- **AI & LLM Systems Engineering** Category K with ten append-only topics (112–121): prompt injection, RAG, vector databases, embedding pipelines, eval gates, token budgets, output guardrails, agent tool safety, model routing, and streaming cancellation
+- **Offline Streamlit catalog UI** at `ui/app.py` with search, category filtering, topic reader, and Markdown download; no network calls or telemetry
+- **Append-only topic registry** (`scripts/topic_registry.py`) that freezes topics 1–111 and proposal-gates 112+
+- **Accepted extension proposal** for the AI/LLM topic set under `docs/proposals/`
+- **AI-first application readiness checklist** with universal controls, chat/RAG/agent/API/batch profiles, runtime overlays, evidence requirements, and SHIP verdict rules
+- **Checklist UI mode** in the Streamlit catalog with session-local progress and Markdown export
 
 ### Changed
 
-- **Release workflow** now validates the tagged tree before building, produces
-  a filtered bundle, manifest, validation report, SPDX SBOM, changelog notes,
-  and checksums, attests every published asset, and publishes with
-  `--notes-file`. It still refuses tags that are not SemVer or not ancestors
-  of `main`.
-- **FastAPI example** adds a per-request deadline (504), Docker packaging with
-  a read-only root filesystem, non-root user, dropped capabilities, healthcheck,
-  and documented environment settings.
-- **RabbitMQ example** adds a thread-safe producer channel, readiness endpoint,
-  bounded exponential connection retries, poison-message handling, delivery
-  backoff, graceful SIGTERM/SIGINT drain, and documented capacity assumptions.
-- **AI agent example** adds default-deny tool dispatch, argument size limits,
-  per-tool deadlines, post-charge budget checks, tool-call budgets, JSONL audit
-  events with redaction, and duplicate-result replay.
-- **Database example** adds deterministic schema reset, `DATABASE_DSN`, bounded
-  startup backoff, and `--teardown`.
-- **Dependency updates incorporated** — FastAPI 0.165.2, Uvicorn 0.55.0,
-  Pika 1.5.1, pydantic-settings 2.16.4, psycopg 3.3.9, Python 3.13-slim example
-  base image.
-- **CI** adds release validation, Node tests and image build, a live Postgres
-  job, CLI coverage, and a 75% coverage floor while preserving the required
-  job names and the RabbitMQ integration job.
-
-### Security
-
-- Release assets include a manifest with payload and final ZIP SHA-256 values,
-  `SHA256SUMS`, an SPDX SBOM, and build-provenance attestations.
-- Example containers run as non-root where possible, drop capabilities, use
-  read-only root filesystems (application containers), and keep published
-  ports bound to `127.0.0.1`.
-- Credential scanning and machine-local path checks are part of the release
-  gate.
-
-### Not Verified in This Change
-
-> The statements in this section describe the state **at the 2.1.0 release**.
-> Later changes are recorded in the `Unreleased` section above.
-
-- No live OpenCode, Claude Code, or Codex session was run for this release;
-  the agent suite remains offline structural/behavioral verification and the
-  report must not be read as runtime proof.
-- External links are checked for reachability by a warn-only workflow; a 200
-  response is not a fact-check.
-- All 111 topics remain `review_status: needs-review` with empty
-  `primary_sources`; no independent human review is claimed.
-- Case studies are synthetic training examples, not real incidents.
-- Local Docker was unavailable in the implementation environment; Docker and
-  Postgres jobs are verified by GitHub-hosted CI, not on the author's machine.
-
-## [2.0.0] — 2026-12-09
-
-> Released from `v2.0.0`; artifacts are built and attested by `.github/workflows/release.yml`.
-
-### Added
-
-- **Machine-readable topic catalog** — `docs/topic-catalog.json` and `docs/topic-catalog.md` generated from topic frontmatter; 111 entries with `id`, `title`, `category`, `path`, `difficulty`, `maturity`, `roles`, `primary_sources`, `reviewed_at`, `review_status`, `summary`; drift-checked in CI
-- **Offline topic search CLI** — `scripts/search_topics.py` with keyword, role, and category filters
-- **Role bundles** — `docs/role-bundles.md` with curated entry points for backend, SRE, platform, database, security, performance, network, incident, and LLM work
-- **Agent compatibility suite (v2)** — structural + behavioral checks, per-agent criteria, pass/partial/manual status, tested-commit recording, JSON + Markdown reports (`scripts/agent_compatibility_check.py`)
-- **External link checker + warn-only workflow** — section-24-only scanning, example/localhost exclusions, 403/429 reported as `restricted`, weekly schedule, 30-day artifact
-- **Security workflows** — CodeQL (Python), dependency review, SBOM (SPDX JSON), container scan (Trivy/SARIF), release provenance attestations, least-privilege permissions
-- **Dependency approval policy** — `docs/dependency-policy.md`
-- **Dependency review and SBOM coverage** in `SECURITY.md`
-- **Unit-test matrix** — Python 3.11 and 3.12 with coverage threshold, JUnit and JSON reports
-- **FastAPI readiness check** — bounded DB probe; 503 when not ready; graceful shutdown
-- **Audit record** — `audit/v2.0.0-audit.md` with verified vs. unverified scope
-
-### Changed
-
-- `validate.yml` keeps the two required job names while adding catalog drift, agent suite, offline link parse, concurrency cancellation, and pinned actions
-- Example container images are pinned by digest (`python`, `rabbitmq`, `postgres`)
-- Dependabot covers example Docker images and the database-resilience requirements
-- `docs/supported-agents.md` now distinguishes **partial** (offline verified) from **manual** and never claims untested runtime support
-- `docs/review-matrix.md` states external-link and per-topic review limits explicitly
-- `README.md` rewritten for v2: offline/agent-neutral use, catalog/search, role bundles, release verification, upgrade, supply chain
-- `CITATION.cff` abstract and keywords updated; version remains the latest tagged release (1.2.0)
-
-### Security
-
-- CodeQL and dependency review added; SBOM, checksums, and build provenance attached to releases
-- Container scanning added for the example image
-- Release workflows declare only the permissions they need
-- `SECURITY.md` documents supported versions, scope, and controls that cannot run on unsupported repository plans
-
-### Not Verified in This Change
-
-- No live agent runtime session was executed; native agents remain `partial`
-- Release workflow and build-provenance attestations run only for a `v*` tag;
-  development CI does not exercise them
-- CodeQL and Trivy findings are advisory; results are visible in the PR #28
-  checks and summarized in `audit/v2.0.0-audit.md`
-- Workstreams 1–3 of the original brief were not supplied and are tracked as follow-up
+- Validation, compatibility checks, tests, README, skill manifest, and generated topic index now support 121 topics while preserving the original 1–111 scope
+- Each new topic was landed in its own commit for granular review and rollback
 
 ## [1.2.0] — 2026-11-09
 
