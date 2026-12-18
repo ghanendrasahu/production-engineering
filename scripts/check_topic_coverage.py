@@ -79,7 +79,9 @@ if registry.EXTENSION:
     if not PROPOSALS.is_dir():
         problems.append("extension topics present but docs/proposals/ is missing")
     else:
-        records = " ".join(p.name for p in PROPOSALS.glob("*.md"))
+        records = " ".join(
+            p.read_text(encoding="utf-8") for p in PROPOSALS.glob("*.md")
+        )
         uncovered = [
             n for n in registry.EXTENSION if not re.search(rf"(?<!\d){n}(?!\d)", records)
         ]

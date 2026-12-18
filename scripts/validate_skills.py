@@ -133,6 +133,7 @@ for p in REPO.rglob("*"):
     if (
         not p.is_file()
         or ".git" in p.parts
+        or ".venv" in p.parts
         or p.suffix.lower()
         not in {".md", ".py", ".yml", ".yaml", ".txt", ".toml", ".json"}
     ):

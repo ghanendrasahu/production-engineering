@@ -1,6 +1,6 @@
 # Topic Index
 
-All 111 topics, numbered 1–111, grouped by category. Topic IDs are stable forever — docs are never renumbered.
+All 121 topics, numbered 1–121, grouped by category. Topic IDs are stable forever — docs are never renumbered. Topics 1–111 are the frozen original scope; 112+ are accepted proposals.
 
 | # | Topic (path) | Category |
 |---|---|---|
@@ -115,6 +115,16 @@ All 111 topics, numbered 1–111, grouped by category. Topic IDs are stable fore
 | 109 | [Production Incidents](../.agents/skills/production-engineering/topics/109-production-incidents.md) | J |
 | 110 | [On-Call](../.agents/skills/production-engineering/topics/110-on-call.md) | J |
 | 111 | [Postmortems](../.agents/skills/production-engineering/topics/111-postmortems.md) | J |
+| 112 | [Prompt Injection](../.agents/skills/production-engineering/topics/112-prompt-injection.md) | K |
+| 113 | [Retrieval-Augmented Generation](../.agents/skills/production-engineering/topics/113-retrieval-augmented-generation.md) | K |
+| 114 | [Vector Databases](../.agents/skills/production-engineering/topics/114-vector-databases.md) | K |
+| 115 | [Embedding Pipelines](../.agents/skills/production-engineering/topics/115-embedding-pipelines.md) | K |
+| 116 | [LLM Evaluation & Eval Gates](../.agents/skills/production-engineering/topics/116-llm-evaluation-and-eval-gates.md) | K |
+| 117 | [LLM Cost & Token Budgets](../.agents/skills/production-engineering/topics/117-llm-cost-and-token-budgets.md) | K |
+| 118 | [LLM Output Validation & Guardrails](../.agents/skills/production-engineering/topics/118-llm-output-validation-and-guardrails.md) | K |
+| 119 | [Agent Tool Safety](../.agents/skills/production-engineering/topics/119-agent-tool-safety.md) | K |
+| 120 | [Model Routing & Fallbacks](../.agents/skills/production-engineering/topics/120-model-routing-and-fallbacks.md) | K |
+| 121 | [LLM Streaming & Cancellation](../.agents/skills/production-engineering/topics/121-llm-streaming-and-cancellation.md) | K |
 
 ## By Category
 
@@ -157,4 +167,8 @@ All 111 topics, numbered 1–111, grouped by category. Topic IDs are stable fore
 ### Category J — Production Incident Management (3 topics)
 
 109 Production Incidents, 110 On-Call, 111 Postmortems
+
+### Category K — AI & LLM Systems Engineering (10 topics)
+
+112 Prompt Injection, 113 Retrieval-Augmented Generation, 114 Vector Databases, 115 Embedding Pipelines, 116 LLM Evaluation & Eval Gates, 117 LLM Cost & Token Budgets, 118 LLM Output Validation & Guardrails, 119 Agent Tool Safety, 120 Model Routing & Fallbacks, 121 LLM Streaming & Cancellation
 
