@@ -21,6 +21,11 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "scripts"))
+
+import topic_registry as registry  # noqa: E402
+
+EXPECTED_TOPICS = registry.total()
 SKILL_DIR = REPO / ".agents" / "skills" / "production-engineering"
 SKILL_MD = SKILL_DIR / "SKILL.md"
 TOPICS = SKILL_DIR / "topics"
@@ -75,20 +80,24 @@ if m:
 
 # --- topics retrievable
 topic_files = sorted(TOPICS.glob("[0-9][0-9][0-9]-*.md"))
-check("111 topics present", len(topic_files) == 111, f"{len(topic_files)}")
+check(
+    f"{EXPECTED_TOPICS} topics present",
+    len(topic_files) == EXPECTED_TOPICS,
+    f"{len(topic_files)}",
+)
 index = (
     (REPO / "docs" / "topic-index.md").read_text(encoding="utf-8")
     if (REPO / "docs" / "topic-index.md").exists()
     else ""
 )
 check(
-    "docs/topic-index.md lists all 111 topic titles",
+    f"docs/topic-index.md lists all {EXPECTED_TOPICS} topic titles",
     all(f"topics/{f.name}" in index for f in topic_files),
 )
 sample = [
     f
     for f in topic_files
-    if f.name.startswith(("001-", "014-", "050-", "063-", "111-"))
+    if f.name.startswith(("001-", "014-", "050-", "063-", "111-", "112-", "121-"))
 ]
 check(
     "sample topics readable and non-trivial (>250 words)",

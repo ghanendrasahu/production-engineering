@@ -12,9 +12,14 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "scripts"))
+
+import topic_registry as registry  # noqa: E402
+
 SKILL = REPO / ".agents" / "skills" / "production-engineering"
 TOPICS = SKILL / "topics"
 NAME = re.compile(r"^(\d{3})-([a-z0-9-]+)\.md$")
+EXPECTED_TOPICS = registry.total()
 
 REQUIRED_SECTIONS = [
     "## 1. Topic name and metadata",
@@ -79,7 +84,10 @@ def md_files():
 
 # --- 1. topic file naming and content
 topic_files = sorted(TOPICS.glob("*.md"))
-check(len(topic_files) == 111, f"expected 111 topic files, found {len(topic_files)}")
+check(
+    len(topic_files) == EXPECTED_TOPICS,
+    f"expected {EXPECTED_TOPICS} topic files, found {len(topic_files)}",
+)
 for p in topic_files:
     m = NAME.match(p.name)
     check(bool(m), f"bad topic filename: {p.name}")

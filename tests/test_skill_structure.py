@@ -53,8 +53,10 @@ def test_required_directories_and_files():
     assert len(templates) == 4
 
 
-def test_topics_directory_has_111_files():
-    assert len(list((SKILL / "topics").glob("*.md"))) == 111
+def test_topics_directory_has_registry_files():
+    from scripts import topic_registry
+
+    assert len(list((SKILL / "topics").glob("*.md"))) == topic_registry.total()
 
 
 def test_docs_examples_scripts_present():
